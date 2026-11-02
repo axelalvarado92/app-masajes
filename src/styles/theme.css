@@ -1,0 +1,19 @@
+
+:root {
+  /* Cambiá estas variables para probar otras paletas */
+  --color-primary: #8b5cf6;
+  --color-primary-hover: #7c3aed;
+  --color-primary-light: #a78bfa;
+  --color-primary-soft: #f5f3ff;
+  --color-primary-glow: rgba(139, 92, 246, 0.18);
+
+  --color-background: #f8f9fc;
+  --color-surface: #ffffff;
+  --color-text: #211b35;
+  --color-text-muted: #817b94;
+  --color-border: #eeebf4;
+  --color-success: #16a875;
+
+  --radius-card: 18px;
+  --radius-button: 12px;
+}
