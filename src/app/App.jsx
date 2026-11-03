@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import AppLayout from "../components/layout/AppLayout.jsx";
 import {
   Activity,
   CalendarDays,
@@ -9,21 +10,15 @@ import {
   ChevronRight,
   Clock3,
   Heart,
-  LayoutDashboard,
   MapPin,
-  Menu,
   Plus,
   Search,
-  Settings,
   Sparkles,
   Star,
   UserRound,
   UsersRound,
-  X,
 } from "lucide-react";
 
-import "./App.css";
-import "./styles/theme.css";
 
 const initialClients = [
   { id: 1, name: "Camila Rojas", service: "Masaje relajante", date: "Hoy, 10:30", visits: 8 },
@@ -37,14 +32,6 @@ const initialEvents = [
   { id: 1, name: "Feria de Bienestar", date: "18 nov", time: "09:00 – 17:00", place: "Centro Cultural", people: 24 },
   { id: 2, name: "Jornada de Masajes", date: "22 nov", time: "10:00 – 16:00", place: "Espacio Holístico", people: 16 },
   { id: 3, name: "Encuentro Salud y Equilibrio", date: "29 nov", time: "09:00 – 18:00", place: "Club de Campo", people: 32 },
-];
-
-const navigation = [
-  { label: "Inicio", icon: LayoutDashboard },
-  { label: "Agenda", icon: CalendarDays },
-  { label: "Clientes", icon: UsersRound },
-  { label: "Eventos", icon: MapPin },
-  { label: "Estadísticas", icon: ChartNoAxesColumnIncreasing },
 ];
 
 function App() {
@@ -97,199 +84,110 @@ function App() {
     setNotice(`Evento ${name.trim()} agregado a los datos de prueba.`);
   }
 
-  const filteredClients = clients.filter((client) =>
-    `${client.name} ${client.service}`.toLowerCase().includes(search.toLowerCase())
-  );
-
-  return (
-    <div
-      className="app-shell"
-      style={{
-        "--color-primary": primaryColor,
-        "--color-primary-hover": primaryColor,
-        "--color-primary-light": primaryColor,
-      }}
-    >
-      <aside className={`sidebar ${mobileMenuOpen ? "sidebar-open" : ""}`}>
-        <div className="brand">
-          <div className="brand-mark">
-            <img src="/logo-masajes.png" alt="Fn Masajes" />
-          </div>
-          <div>
-            <strong>Fn Masajes</strong>
-            <span>Masajes & Bienestar</span>
-          </div>
-          <button
-            className="icon-button mobile-close"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Cerrar menú"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <span className="nav-caption">MENÚ PRINCIPAL</span>
-        <nav className="navigation">
-          {navigation.map(({ label, icon: Icon }) => (
-            <button
-              key={label}
-              className={`nav-item ${activePage === label ? "active" : ""}`}
-              onClick={() => navigate(label)}
-            >
-              <Icon size={19} strokeWidth={1.8} />
-              <span>{label}</span>
-              {activePage === label && <span className="active-dot" />}
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-tip">
-            <div className="tip-icon"><Heart size={18} /></div>
-            <strong>Un momento para vos</strong>
-            <p>Organizá tu trabajo y dedicá más tiempo a lo importante.</p>
-          </div>
-          <button
-            className={`nav-item settings-item ${activePage === "Configuración" ? "active" : ""}`}
-            onClick={() => navigate("Configuración")}
-          >
-            <Settings size={19} strokeWidth={1.8} />
-            <span>Configuración</span>
-          </button>
-          <div className="profile">
-            <div className="avatar avatar-owner">SB</div>
-            <div className="profile-info">
-              <strong>Tu espacio</strong>
-              <span>Cuenta de demostración</span>
-            </div>
-            <ChevronDown size={16} />
-          </div>
-        </div>
-      </aside>
-
-      {mobileMenuOpen && (
-        <button
-          className="mobile-overlay"
-          aria-label="Cerrar menú"
-          onClick={() => setMobileMenuOpen(false)}
-        />
-      )}
-
-      <main className="main-content">
-        <header className="topbar">
-          <button
-            className="icon-button mobile-menu-button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Abrir menú"
-          >
-            <Menu size={22} />
-          </button>
-
-          <div className="breadcrumb">
-            <span>Tu espacio</span>
-            <ChevronRight size={14} />
-            <strong>{activePage}</strong>
-          </div>
-
-          <div className="topbar-actions">
-            <label className="search-box">
-              <Search size={18} />
-              <input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar clientes..."
-                aria-label="Buscar clientes"
-              />
-              {search && (
-                <button className="search-clear" onClick={() => setSearch("")} aria-label="Limpiar búsqueda">
-                  <X size={15} />
-                </button>
-              )}
-            </label>
-            <button
-              className="notification-button"
-              onClick={() => setNotice("No hay notificaciones nuevas en esta demo.")}
-              aria-label="Notificaciones"
-            >
-              <Activity size={19} />
-              <span />
-            </button>
-            <div className="avatar avatar-owner top-avatar">SB</div>
-          </div>
-        </header>
-
-        <div className="page-content">
-          {notice && (
-            <div className="notice">
-              <span>{notice}</span>
-              <button onClick={() => setNotice("")} aria-label="Cerrar aviso"><X size={16} /></button>
-            </div>
-          )}
-
-          {activePage === "Inicio" && (
-            <Dashboard
-              clients={filteredClients}
-              events={events}
-              onNavigate={navigate}
-              onAddClient={addDemoClient}
-              onAddEvent={addDemoEvent}
-            />
-          )}
-
-          {activePage === "Agenda" && (
-            <Agenda clients={filteredClients} onAddClient={addDemoClient} />
-          )}
-
-          {activePage === "Clientes" && (
-            <Clients clients={filteredClients} onAddClient={addDemoClient} />
-          )}
-
-          {activePage === "Eventos" && (
-            <Events events={events} onAddEvent={addDemoEvent} />
-          )}
-
-          {activePage === "Estadísticas" && <Statistics clients={clients} events={events} />}
-
-          {activePage === "Configuración" && (
-            <section className="settings-page">
-              <div className="page-heading">
-                <div>
-                  <span className="eyebrow">PERSONALIZACIÓN</span>
-                  <h1>Configuración</h1>
-                  <p>Elegí el color principal de tu espacio.</p>
-                </div>
+    const filteredClients = clients.filter((client) =>
+      `${client.name} ${client.service}`.toLowerCase().includes(search.toLowerCase())
+    );
+  
+    const views = (
+      <>
+        {activePage === "Inicio" && (
+          <Dashboard
+            clients={filteredClients}
+            events={events}
+            onNavigate={navigate}
+            onAddClient={addDemoClient}
+            onAddEvent={addDemoEvent}
+          />
+        )}
+  
+        {activePage === "Agenda" && (
+          <Agenda
+            clients={filteredClients}
+            onAddClient={addDemoClient}
+          />
+        )}
+  
+        {activePage === "Clientes" && (
+          <Clients
+            clients={filteredClients}
+            onAddClient={addDemoClient}
+          />
+        )}
+  
+        {activePage === "Eventos" && (
+          <Events
+            events={events}
+            onAddEvent={addDemoEvent}
+          />
+        )}
+  
+        {activePage === "Estadísticas" && (
+          <Statistics
+            clients={clients}
+            events={events}
+          />
+        )}
+  
+        {activePage === "Configuración" && (
+          <section className="settings-page">
+            <div className="page-heading">
+              <div>
+                <span className="eyebrow">PERSONALIZACIÓN</span>
+                <h1>Configuración</h1>
+                <p>Elegí el color principal de tu espacio.</p>
               </div>
-          
-              <div className="panel color-settings">
-                <div className="color-preview">
-                  <span
-                    className="color-preview-swatch"
-                    style={{ backgroundColor: primaryColor }}
-                  />
-                  <div>
-                    <strong>Color principal</strong>
-                    <p>{primaryColor.toUpperCase()}</p>
-                  </div>
-                </div>
-          
-                <label className="color-picker-label" htmlFor="primary-color">
-                  Elegí un color
-                </label>
-          
-                <input
-                  id="primary-color"
-                  className="color-picker"
-                  type="color"
-                  value={primaryColor}
-                  onChange={(event) => setPrimaryColor(event.target.value)}
+            </div>
+  
+            <div className="panel color-settings">
+              <div className="color-preview">
+                <span
+                  className="color-preview-swatch"
+                  style={{ backgroundColor: primaryColor }}
                 />
+                <div>
+                  <strong>Color principal</strong>
+                  <p>{primaryColor.toUpperCase()}</p>
+                </div>
               </div>
-            </section>
-          )}
-        </div>
-      </main>
-    </div>
+  
+              <label className="color-picker-label" htmlFor="primary-color">
+                Elegí un color
+              </label>
+  
+              <input
+                id="primary-color"
+                className="color-picker"
+                type="color"
+                value={primaryColor}
+                onChange={(event) => setPrimaryColor(event.target.value)}
+              />
+            </div>
+          </section>
+        )}
+      </>
+    );
+  
+    return (
+    <AppLayout
+      activePage={activePage}
+      search={search}
+      onSearchChange={setSearch}
+      onClearSearch={() => setSearch("")}
+      onNavigate={navigate}
+      mobileMenuOpen={mobileMenuOpen}
+      onCloseMobileMenu={() => setMobileMenuOpen(false)}
+      onOpenMobileMenu={() => setMobileMenuOpen(true)}
+      onNotification={() =>
+        setNotice("No hay notificaciones nuevas en esta demo.")
+      }
+      notice={notice}
+      onDismissNotice={() => setNotice("")}
+      primaryColor={primaryColor}
+    >
+{views}
+    </AppLayout>
   );
+
 }
 
 function PageHeading({ eyebrow, title, description, action, onAction }) {
