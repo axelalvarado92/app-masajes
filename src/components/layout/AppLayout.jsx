@@ -20,8 +20,10 @@ function AppLayout({
       className="app-shell"
       style={{
         "--color-primary": primaryColor,
-        "--color-primary-hover": primaryColor,
-        "--color-primary-light": primaryColor,
+        "--color-primary-hover": `color-mix(in srgb, ${primaryColor} 85%, black)`,
+        "--color-primary-light": `color-mix(in srgb, ${primaryColor} 70%, white)`,
+        "--color-primary-soft": `color-mix(in srgb, ${primaryColor} 8%, white)`,
+        "--color-primary-glow": `color-mix(in srgb, ${primaryColor} 18%, transparent)`,
       }}
     >
       <Sidebar
