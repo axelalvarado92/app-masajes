@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import { useLocation, useNavigate, useRoutes } from "react-router-dom";
 import AppLayout from "../components/layout/AppLayout.jsx";
 import {
   Activity,
@@ -18,6 +18,11 @@ import {
   UserRound,
   UsersRound,
 } from "lucide-react";
+import {
+  createAppRoutes,
+  getPageTitle,
+  routePaths,
+} from "./router/index.jsx";
 
 
 const initialClients = [
@@ -35,7 +40,9 @@ const initialEvents = [
 ];
 
 function App() {
-  const [activePage, setActivePage] = useState("Inicio");
+  const routerNavigate = useNavigate();
+  const { pathname } = useLocation();
+  const activePage = getPageTitle(pathname);
   const [clients, setClients] = useState(initialClients);
   const [events, setEvents] = useState(initialEvents);
   const [search, setSearch] = useState("");
@@ -44,7 +51,12 @@ function App() {
   const [primaryColor, setPrimaryColor] = useState("#8b5cf6");
 
   function navigate(page) {
-    setActivePage(page);
+    const path = routePaths[page];
+  
+    if (path) {
+      routerNavigate(path);
+    }
+  
     setMobileMenuOpen(false);
     setNotice("");
   }
@@ -88,9 +100,9 @@ function App() {
       `${client.name} ${client.service}`.toLowerCase().includes(search.toLowerCase())
     );
   
-    const views = (
-      <>
-        {activePage === "Inicio" && (
+    const views = useRoutes(
+      createAppRoutes({
+        Dashboard: (
           <Dashboard
             clients={filteredClients}
             events={events}
@@ -98,37 +110,37 @@ function App() {
             onAddClient={addDemoClient}
             onAddEvent={addDemoEvent}
           />
-        )}
-  
-        {activePage === "Agenda" && (
+        ),
+    
+        Agenda: (
           <Agenda
             clients={filteredClients}
             onAddClient={addDemoClient}
           />
-        )}
-  
-        {activePage === "Clientes" && (
+        ),
+    
+        Clients: (
           <Clients
             clients={filteredClients}
             onAddClient={addDemoClient}
           />
-        )}
-  
-        {activePage === "Eventos" && (
+        ),
+    
+        Events: (
           <Events
             events={events}
             onAddEvent={addDemoEvent}
           />
-        )}
-  
-        {activePage === "Estadísticas" && (
+        ),
+    
+        Statistics: (
           <Statistics
             clients={clients}
             events={events}
           />
-        )}
-  
-        {activePage === "Configuración" && (
+        ),
+    
+        Settings: (
           <section className="settings-page">
             <div className="page-heading">
               <div>
@@ -137,7 +149,7 @@ function App() {
                 <p>Elegí el color principal de tu espacio.</p>
               </div>
             </div>
-  
+    
             <div className="panel color-settings">
               <div className="color-preview">
                 <span
@@ -149,11 +161,11 @@ function App() {
                   <p>{primaryColor.toUpperCase()}</p>
                 </div>
               </div>
-  
+    
               <label className="color-picker-label" htmlFor="primary-color">
                 Elegí un color
               </label>
-  
+    
               <input
                 id="primary-color"
                 className="color-picker"
@@ -163,8 +175,21 @@ function App() {
               />
             </div>
           </section>
-        )}
-      </>
+        ),
+    
+        NotFound: (
+          <section className="panel">
+            <h1>Página no encontrada</h1>
+            <p>La sección que buscás no existe.</p>
+            <button
+              className="primary-button"
+              onClick={() => navigate("Inicio")}
+            >
+              Volver al inicio
+            </button>
+          </section>
+        ),
+      })
     );
   
     return (
@@ -173,7 +198,6 @@ function App() {
       search={search}
       onSearchChange={setSearch}
       onClearSearch={() => setSearch("")}
-      onNavigate={navigate}
       mobileMenuOpen={mobileMenuOpen}
       onCloseMobileMenu={() => setMobileMenuOpen(false)}
       onOpenMobileMenu={() => setMobileMenuOpen(true)}

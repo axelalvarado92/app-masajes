@@ -1,3 +1,4 @@
+import { NavLink } from "react-router-dom";
 import {
   CalendarDays,
   ChartNoAxesColumnIncreasing,
@@ -9,6 +10,7 @@ import {
   UsersRound,
   X,
 } from "lucide-react";
+import { routePaths } from "../../app/router/index.jsx";
 
 const navigation = [
   { label: "Inicio", icon: LayoutDashboard },
@@ -18,7 +20,7 @@ const navigation = [
   { label: "Estadísticas", icon: ChartNoAxesColumnIncreasing },
 ];
 
-function Sidebar({ activePage, onNavigate, mobileMenuOpen, onClose }) {
+function Sidebar({ mobileMenuOpen, onClose }) {
   return (
     <aside className={`sidebar ${mobileMenuOpen ? "sidebar-open" : ""}`}>
       <div className="brand">
@@ -44,15 +46,23 @@ function Sidebar({ activePage, onNavigate, mobileMenuOpen, onClose }) {
 
       <nav className="navigation">
         {navigation.map(({ label, icon: Icon }) => (
-          <button
+          <NavLink
             key={label}
-            className={`nav-item ${activePage === label ? "active" : ""}`}
-            onClick={() => onNavigate(label)}
+            to={routePaths[label]}
+            end={label === "Inicio"}
+            className={({ isActive }) =>
+              `nav-item ${isActive ? "active" : ""}`
+            }
+            onClick={onClose}
           >
-            <Icon size={19} strokeWidth={1.8} />
-            <span>{label}</span>
-            {activePage === label && <span className="active-dot" />}
-          </button>
+            {({ isActive }) => (
+              <>
+                <Icon size={19} strokeWidth={1.8} />
+                <span>{label}</span>
+                {isActive && <span className="active-dot" />}
+              </>
+            )}
+          </NavLink>
         ))}
       </nav>
 
@@ -67,15 +77,16 @@ function Sidebar({ activePage, onNavigate, mobileMenuOpen, onClose }) {
           </p>
         </div>
 
-        <button
-          className={`nav-item settings-item ${
-            activePage === "Configuración" ? "active" : ""
-          }`}
-          onClick={() => onNavigate("Configuración")}
+        <NavLink
+          to={routePaths.Configuración}
+          className={({ isActive }) =>
+            `nav-item settings-item ${isActive ? "active" : ""}`
+          }
+          onClick={onClose}
         >
           <Settings size={19} strokeWidth={1.8} />
           <span>Configuración</span>
-        </button>
+        </NavLink>
 
         <div className="profile">
           <div className="avatar avatar-owner">SB</div>

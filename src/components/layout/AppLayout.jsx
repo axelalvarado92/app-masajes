@@ -6,7 +6,6 @@ function AppLayout({
   search,
   onSearchChange,
   onClearSearch,
-  onNavigate,
   mobileMenuOpen,
   onCloseMobileMenu,
   onOpenMobileMenu,
@@ -26,8 +25,6 @@ function AppLayout({
       }}
     >
       <Sidebar
-        activePage={activePage}
-        onNavigate={onNavigate}
         mobileMenuOpen={mobileMenuOpen}
         onClose={onCloseMobileMenu}
       />
