@@ -127,35 +127,35 @@
   margin-top: auto;
 }
 
-.sidebar-tip {
-  padding: 17px;
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: 15px;
+/* ─── Connection status ──────────────────────────────── */
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 13px;
   margin: 20px 0 15px;
-}
-
-.tip-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  display: grid;
-  place-items: center;
-  margin-bottom: 13px;
-}
-
-.sidebar-tip strong {
-  font-size: 12px;
-  color: var(--color-text);
-}
-
-.sidebar-tip p {
-  margin: 7px 0 0;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-raised);
   font-size: 11px;
-  line-height: 1.6;
   color: var(--color-text-muted);
+}
+
+.connection-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.connection-dot.online {
+  background: var(--color-success);
+  box-shadow: 0 0 0 3px var(--color-success-soft);
+}
+
+.connection-dot.offline {
+  background: var(--color-error);
+  box-shadow: 0 0 0 3px var(--color-error-soft);
 }
 
 .settings-item {
@@ -1581,10 +1581,6 @@ td strong {
   .appointments-panel {
     padding-bottom: 18px;
   }
-
-  .sidebar-tip {
-    display: none;
-  }
 }
 
 /* ─── Responsive: ≤620px ─────────────────────────────── */
@@ -1834,5 +1830,111 @@ td strong {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* ─── PWA update prompt ──────────────────────────────── */
+.pwa-prompt {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  width: calc(100vw - 48px);
+  padding: 14px 16px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+.pwa-prompt-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-primary);
+}
+
+.pwa-prompt-message {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.pwa-prompt-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pwa-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 0;
+  white-space: nowrap;
+  transition: background 0.18s;
+}
+
+.pwa-btn-primary {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.pwa-btn-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.pwa-btn-ghost {
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+
+.pwa-btn-ghost:hover {
+  color: var(--color-text);
+  border-color: var(--color-primary);
+}
+
+.pwa-prompt-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  border-radius: 6px;
+}
+
+.pwa-prompt-close:hover {
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+@media (max-width: 620px) {
+  .pwa-prompt {
+    bottom: 16px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-width: none;
+    flex-wrap: wrap;
+  }
+
+  .pwa-prompt-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 }

@@ -3,13 +3,13 @@ import {
   CalendarDays,
   ChartNoAxesColumnIncreasing,
   ChevronDown,
-  Heart,
   LayoutDashboard,
   MapPin,
   Settings,
   UsersRound,
   X,
 } from "lucide-react";
+import ConnectionStatus from "../ui/ConnectionStatus.jsx";
 import { routePaths } from "../../app/router/index.jsx";
 
 const navigation = [
@@ -67,15 +67,7 @@ function Sidebar({ mobileMenuOpen, onClose }) {
       </nav>
 
       <div className="sidebar-bottom">
-        <div className="sidebar-tip">
-          <div className="tip-icon">
-            <Heart size={18} />
-          </div>
-          <strong>Un momento para vos</strong>
-          <p>
-            Organizá tu trabajo y dedicá más tiempo a lo importante.
-          </p>
-        </div>
+        <ConnectionStatus />
 
         <NavLink
           to={routePaths.Configuración}

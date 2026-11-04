@@ -21,7 +21,7 @@ export default function Dashboard({ clients, events, onNavigate, onAddClient, on
       <PageHeading
         eyebrow="PANEL GENERAL"
         title=" Bienvenido Fran! "
-        description="Este es el resumen de tu espacio de bienestar."
+        description="Este es el resumen de tu espacio de masajes."
       />
 
       <section className="metrics-grid">

@@ -1,5 +1,6 @@
 import Sidebar from "./Sidebar.jsx";
 import Topbar from "./Topbar.jsx";
+import PWAUpdatePrompt from "../ui/PWAUpdatePrompt.jsx";
 
 function AppLayout({
   activePage,
@@ -55,6 +56,8 @@ function AppLayout({
           {children}
         </div>
       </main>
+
+      <PWAUpdatePrompt />
     </div>
   );
 }
