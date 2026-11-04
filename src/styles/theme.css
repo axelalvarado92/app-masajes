@@ -1,19 +1,32 @@
-
 :root {
-  /* Cambiá estas variables para probar otras paletas */
-  --color-primary: #8b5cf6;
-  --color-primary-hover: #7c3aed;
-  --color-primary-light: #a78bfa;
-  --color-primary-soft: #f5f3ff;
-  --color-primary-glow: rgba(139, 92, 246, 0.18);
+  /* Colores principales */
+  --color-primary:        #0293EF;
+  --color-primary-hover:  #007ACB;
+  --color-primary-light:  #38aff5;
+  --color-primary-soft:   rgba(2, 147, 239, 0.12);
+  --color-primary-glow:   rgba(2, 147, 239, 0.20);
 
-  --color-background: #f8f9fc;
-  --color-surface: #ffffff;
-  --color-text: #211b35;
-  --color-text-muted: #817b94;
-  --color-border: #eeebf4;
-  --color-success: #16a875;
+  /* Fondos y superficies */
+  --color-background:     #0B0D12;
+  --color-surface:        #151922;
+  --color-surface-raised: #1C2230;
 
-  --radius-card: 18px;
+  /* Textos */
+  --color-text:           #FFFFFF;
+  --color-text-muted:     #A7B0C0;
+
+  /* Bordes */
+  --color-border:         #293140;
+
+  /* Semánticos */
+  --color-success:        #10b981;
+  --color-success-soft:   rgba(16, 185, 129, 0.12);
+  --color-warning:        #f59e0b;
+  --color-warning-soft:   rgba(245, 158, 11, 0.12);
+  --color-error:          #ef4444;
+  --color-error-soft:     rgba(239, 68, 68, 0.12);
+
+  /* Radio */
+  --radius-card:   18px;
   --radius-button: 12px;
 }

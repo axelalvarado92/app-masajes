@@ -29,8 +29,8 @@ function Sidebar({ mobileMenuOpen, onClose }) {
         </div>
 
         <div>
-          <strong>Fn Masajes</strong>
-          <span>Masajes & Bienestar</span>
+          <strong>Franco Nicolás</strong>
+          <span>Masajes</span>
         </div>
 
         <button

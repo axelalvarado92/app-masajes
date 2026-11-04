@@ -12,20 +12,10 @@ function AppLayout({
   onNotification,
   notice,
   onDismissNotice,
-  primaryColor,
   children,
 }) {
   return (
-    <div
-      className="app-shell"
-      style={{
-        "--color-primary": primaryColor,
-        "--color-primary-hover": `color-mix(in srgb, ${primaryColor} 85%, black)`,
-        "--color-primary-light": `color-mix(in srgb, ${primaryColor} 70%, white)`,
-        "--color-primary-soft": `color-mix(in srgb, ${primaryColor} 8%, white)`,
-        "--color-primary-glow": `color-mix(in srgb, ${primaryColor} 18%, transparent)`,
-      }}
-    >
+    <div className="app-shell">
       <Sidebar
         mobileMenuOpen={mobileMenuOpen}
         onClose={onCloseMobileMenu}

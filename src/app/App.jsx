@@ -18,7 +18,6 @@ function App() {
   const [search, setSearch] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
-  const [primaryColor, setPrimaryColor] = useState("#8b5cf6");
 
   const { clients, events, addDemoClient, addDemoEvent } = useDemoData(setNotice);
 
@@ -78,10 +77,7 @@ function App() {
       ),
 
       Settings: (
-        <SettingsPage
-          primaryColor={primaryColor}
-          setPrimaryColor={setPrimaryColor}
-        />
+        <SettingsPage />
       ),
 
       NotFound: (
@@ -104,7 +100,6 @@ function App() {
       }
       notice={notice}
       onDismissNotice={() => setNotice("")}
-      primaryColor={primaryColor}
     >
       {views}
     </AppLayout>
