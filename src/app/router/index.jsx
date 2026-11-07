@@ -1,7 +1,7 @@
 export const routePaths = {
   Inicio: "/",
   Agenda: "/agenda",
-  Clientes: "/clientes",
+  Pacientes: "/pacientes",
   Eventos: "/eventos",
   Estadísticas: "/estadisticas",
   Configuración: "/configuracion",
@@ -18,7 +18,7 @@ export function getPageTitle(pathname) {
 export function createAppRoutes({
   Dashboard,
   Agenda,
-  Clients,
+  Patients,
   Events,
   Statistics,
   Settings,
@@ -27,7 +27,7 @@ export function createAppRoutes({
   return [
     { path: routePaths.Inicio, element: Dashboard },
     { path: routePaths.Agenda, element: Agenda },
-    { path: routePaths.Clientes, element: Clients },
+    { path: routePaths.Pacientes, element: Patients },
     { path: routePaths.Eventos, element: Events },
     { path: routePaths.Estadísticas, element: Statistics },
     { path: routePaths.Configuración, element: Settings },

@@ -15,7 +15,7 @@ import { routePaths } from "../../app/router/index.jsx";
 const navigation = [
   { label: "Inicio", icon: LayoutDashboard },
   { label: "Agenda", icon: CalendarDays },
-  { label: "Clientes", icon: UsersRound },
+  { label: "Pacientes", icon: UsersRound },
   { label: "Eventos", icon: MapPin },
   { label: "Estadísticas", icon: ChartNoAxesColumnIncreasing },
 ];

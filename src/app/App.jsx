@@ -1,10 +1,11 @@
+
 import { useState } from "react";
 import { useLocation, useNavigate, useRoutes } from "react-router-dom";
 import AppLayout from "../components/layout/AppLayout.jsx";
 import { createAppRoutes, getPageTitle, routePaths } from "./router/index.jsx";
 import Dashboard from "../features/dashboard/pages/Dashboard.jsx";
 import Agenda from "../features/appointments/pages/Agenda.jsx";
-import Clients from "../features/people/pages/Clients.jsx";
+import Patients from "../features/people/pages/Clients.jsx";
 import Events from "../features/events/pages/Events.jsx";
 import Statistics from "../features/statistics/pages/Statistics.jsx";
 import SettingsPage from "../features/settings/pages/SettingsPage.jsx";
@@ -15,11 +16,21 @@ function App() {
   const routerNavigate = useNavigate();
   const { pathname } = useLocation();
   const activePage = getPageTitle(pathname);
+
   const [search, setSearch] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
-  const { clients, events, addDemoClient, addDemoEvent } = useDemoData(setNotice);
+  const {
+    people,
+    patients,
+    appointments,
+    sessions,
+    events,
+    eventContacts,
+    addDemoPatient,
+    addDemoEvent,
+  } = useDemoData(setNotice);
 
   function navigate(page) {
     const path = routePaths[page];
@@ -32,47 +43,61 @@ function App() {
     setNotice("");
   }
 
-  const filteredClients = clients.filter((client) =>
-    `${client.name} ${client.service}`.toLowerCase().includes(search.toLowerCase())
+  const filteredPeople = people.filter((person) =>
+    `${person.firstName} ${person.lastName ?? ""} ${person.phone ?? ""} ${person.email ?? ""}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
   );
 
   const views = useRoutes(
     createAppRoutes({
       Dashboard: (
         <Dashboard
-          clients={filteredClients}
+          people={people}
+          patients={patients}
+          appointments={appointments}
+          sessions={sessions}
           events={events}
+          eventContacts={eventContacts}
           onNavigate={navigate}
-          onAddClient={addDemoClient}
+          onAddPatient={addDemoPatient}
           onAddEvent={addDemoEvent}
         />
       ),
 
       Agenda: (
         <Agenda
-          clients={filteredClients}
-          onAddClient={addDemoClient}
+          people={filteredPeople}
+          appointments={appointments}
         />
       ),
 
-      Clients: (
-        <Clients
-          clients={filteredClients}
-          onAddClient={addDemoClient}
+      Patients: (
+        <Patients
+          people={filteredPeople}
+          patients={patients}
+          sessions={sessions}
+          onAddPatient={addDemoPatient}
         />
       ),
 
       Events: (
         <Events
           events={events}
+          eventContacts={eventContacts}
+          people={people}
           onAddEvent={addDemoEvent}
         />
       ),
 
       Statistics: (
         <Statistics
-          clients={clients}
+          people={people}
+          patients={patients}
+          appointments={appointments}
+          sessions={sessions}
           events={events}
+          eventContacts={eventContacts}
         />
       ),
 

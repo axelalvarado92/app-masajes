@@ -1,7 +1,8 @@
+
 import {
   Activity,
+  CalendarDays,
   Heart,
-  MapPin,
   Sparkles,
   UsersRound,
 } from "lucide-react";
@@ -9,38 +10,187 @@ import PageHeading from "../../../components/ui/PageHeading.jsx";
 import MetricCard from "../../../components/ui/MetricCard.jsx";
 import EmptyState from "../../../components/ui/EmptyState.jsx";
 
-export default function Statistics({ clients, events }) {
-  const sessions = clients.reduce((sum, client) => sum + client.visits, 0);
+function formatDate(date) {
+  if (!date) return "Fecha pendiente";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("es-AR", {
+    day: "2-digit",
+    month: "short",
+  });
+}
+
+export default function Statistics({
+  people,
+  patients,
+  appointments,
+  sessions,
+  events,
+  eventContacts,
+}) {
+  const today = new Date().toLocaleDateString("en-CA");
+
+  const activePatients = patients.filter((patient) => patient.isActive);
+
+  const upcomingAppointments = appointments.filter(
+    (appointment) =>
+      appointment.date >= today && appointment.status === "confirmed"
+  );
+
+  const sessionCounts = patients.map((patient) => ({
+    patientId: patient.id,
+    count: sessions.filter(
+      (session) => session.patientId === patient.id
+    ).length,
+  }));
+
+  const frequencyGroups = [
+    {
+      label: "Primera visita",
+      count: sessionCounts.filter((patient) => patient.count === 1).length,
+      color: "frequency-one",
+    },
+    {
+      label: "2 a 5 visitas",
+      count: sessionCounts.filter(
+        (patient) => patient.count >= 2 && patient.count <= 5
+      ).length,
+      color: "frequency-two",
+    },
+    {
+      label: "6 o más visitas",
+      count: sessionCounts.filter((patient) => patient.count >= 6).length,
+      color: "frequency-three",
+    },
+  ];
+
+  const eventsWithContacts = events
+    .map((event) => ({
+      ...event,
+      contactCount: eventContacts.filter(
+        (contact) => contact.eventId === event.id
+      ).length,
+    }))
+    .sort((a, b) => b.contactCount - a.contactCount);
+
+  const peopleCount = people.length;
+
   return (
     <>
-      <PageHeading eyebrow="INFORMES" title="Estadísticas" description="Una visión general de la actividad de tu espacio." />
+      <PageHeading
+        eyebrow="INFORMES"
+        title="Estadísticas"
+        description="Una visión general de la actividad de tu espacio."
+      />
+
       <div className="metrics-grid">
-        <MetricCard icon={UsersRound} label="Clientes" value={clients.length} detail="Datos de demostración" />
-        <MetricCard icon={Activity} label="Sesiones" value={sessions} detail="Suma de visitas de ejemplo" />
-        <MetricCard icon={MapPin} label="Eventos" value={events.length} detail="Actividades registradas" />
-        <MetricCard icon={Heart} label="Asistencias" value={events.reduce((sum, event) => sum + event.people, 0)} detail="Estimación ficticia" tone="pink" />
+        <MetricCard
+          icon={UsersRound}
+          label="Pacientes activos"
+          value={activePatients.length}
+          detail="Fichas activas"
+        />
+
+        <MetricCard
+          icon={Activity}
+          label="Sesiones realizadas"
+          value={sessions.length}
+          detail="Atenciones registradas"
+        />
+
+        <MetricCard
+          icon={CalendarDays}
+          label="Próximos turnos"
+          value={upcomingAppointments.length}
+          detail="Turnos confirmados"
+        />
+
+        <MetricCard
+          icon={Heart}
+          label="Contactos de eventos"
+          value={eventContacts.length}
+          detail="Personas registradas"
+          tone="pink"
+        />
       </div>
+
       <div className="statistics-grid">
         <div className="panel">
-          <div className="panel-heading"><div><h2>Frecuencia de visitas</h2><p>Distribución de ejemplo</p></div></div>
+          <div className="panel-heading">
+            <div>
+              <h2>Frecuencia de visitas</h2>
+              <p>Distribución por cantidad de sesiones</p>
+            </div>
+          </div>
+
           <div className="frequency-list">
-            {[
-              { label: "Primera visita", count: clients.filter((client) => client.visits <= 1).length, color: "frequency-one" },
-              { label: "2 a 5 visitas", count: clients.filter((client) => client.visits >= 2 && client.visits <= 5).length, color: "frequency-two" },
-              { label: "6 o más visitas", count: clients.filter((client) => client.visits >= 6).length, color: "frequency-three" },
-            ].map((item) => <div className="frequency-row" key={item.label}><div><span>{item.label}</span><strong>{item.count}</strong></div><div className="frequency-track"><span className={item.color} style={{ width: `${clients.length ? item.count / clients.length * 100 : 0}%` }} /></div></div>)}
+            {frequencyGroups.map((item) => (
+              <div className="frequency-row" key={item.label}>
+                <div>
+                  <span>{item.label}</span>
+                  <strong>{item.count}</strong>
+                </div>
+
+                <div className="frequency-track">
+                  <span
+                    className={item.color}
+                    style={{
+                      width: `${
+                        patients.length
+                          ? (item.count / patients.length) * 100
+                          : 0
+                      }%`,
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
+
         <div className="panel">
-          <div className="panel-heading"><div><h2>Actividad por evento</h2><p>Asistencias de ejemplo</p></div></div>
+          <div className="panel-heading">
+            <div>
+              <h2>Actividad por evento</h2>
+              <p>Contactos registrados en cada actividad</p>
+            </div>
+          </div>
+
           <div className="event-stat-list">
-            {events.map((event) => <div className="event-stat-row" key={event.id}><div><strong>{event.name}</strong><span>{event.date}</span></div><strong>{event.people} <small>personas</small></strong></div>)}
-            {events.length === 0 && <EmptyState text="Sin datos de eventos." />}
+            {eventsWithContacts.map((event) => (
+              <div className="event-stat-row" key={event.id}>
+                <div>
+                  <strong>{event.name}</strong>
+                  <span>{formatDate(event.date)}</span>
+                </div>
+
+                <strong>
+                  {event.contactCount} <small>contactos</small>
+                </strong>
+              </div>
+            ))}
+
+            {events.length === 0 && (
+              <EmptyState text="Sin datos de eventos." />
+            )}
           </div>
         </div>
       </div>
-      <div className="insight-banner"><Sparkles size={22} /><div><strong>Posibilidad para una próxima versión</strong><p>Podremos detectar clientes que hace tiempo no reservan, medir qué eventos atraen más personas y analizar la frecuencia de las sesiones cuando haya datos reales.</p></div></div>
-      <p className="demo-caption statistics-caption">Todos los datos y gráficos de esta pantalla son ilustrativos; no representan actividad real.</p>
+
+      <div className="insight-banner">
+        <Sparkles size={22} />
+        <div>
+          <strong>Indicadores en evolución</strong>
+          <p>
+            Estos indicadores utilizan los datos registrados en la aplicación.
+            A medida que incorpores sesiones, pacientes y eventos, podremos
+            construir análisis de actividad y frecuencia más completos.
+          </p>
+        </div>
+      </div>
+
+      <p className="demo-caption statistics-caption">
+        Datos de demostración. {peopleCount} personas registradas actualmente.
+      </p>
     </>
   );
 }
