@@ -10,10 +10,28 @@ import PageHeading from "../../../components/ui/PageHeading.jsx";
 import MetricCard from "../../../components/ui/MetricCard.jsx";
 import EmptyState from "../../../components/ui/EmptyState.jsx";
 
+const TIME_ZONE = "America/Argentina/Buenos_Aires";
+
+function getArgentinaDate(timestamp) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(timestamp));
+
+  const values = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value])
+  );
+
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
 function formatDate(date) {
   if (!date) return "Fecha pendiente";
 
-  return new Date(`${date}T00:00:00`).toLocaleDateString("es-AR", {
+  return new Date(`${date}T12:00:00-03:00`).toLocaleDateString("es-AR", {
+    timeZone: TIME_ZONE,
     day: "2-digit",
     month: "short",
   });
@@ -27,13 +45,14 @@ export default function Statistics({
   events,
   eventContacts,
 }) {
-  const today = new Date().toLocaleDateString("en-CA");
+  const today = getArgentinaDate(new Date());
 
   const activePatients = patients.filter((patient) => patient.isActive);
 
   const upcomingAppointments = appointments.filter(
     (appointment) =>
-      appointment.date >= today && appointment.status === "confirmed"
+      getArgentinaDate(appointment.appointmentDate) >= today &&
+      appointment.status === "confirmed"
   );
 
   const sessionCounts = patients.map((patient) => ({
@@ -160,7 +179,7 @@ export default function Statistics({
               <div className="event-stat-row" key={event.id}>
                 <div>
                   <strong>{event.name}</strong>
-                  <span>{formatDate(event.date)}</span>
+                  <span>{formatDate(event.eventDate)}</span>
                 </div>
 
                 <strong>

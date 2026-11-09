@@ -9,10 +9,13 @@ import PageHeading from "../../../components/ui/PageHeading.jsx";
 import MetricCard from "../../../components/ui/MetricCard.jsx";
 import EmptyState from "../../../components/ui/EmptyState.jsx";
 
-function formatDate(date) {
-  if (!date) return "Sin sesiones";
+const TIME_ZONE = "America/Argentina/Buenos_Aires";
 
-  return new Date(`${date}T00:00:00`).toLocaleDateString("es-AR", {
+function formatDate(timestamp) {
+  if (!timestamp) return "Sin sesiones";
+
+  return new Date(timestamp).toLocaleDateString("es-AR", {
+    timeZone: TIME_ZONE,
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -36,13 +39,15 @@ export default function Patients({
     .map((patient) => {
       const patientSessions = sessions
         .filter((session) => session.patientId === patient.id)
-        .sort((a, b) => b.date.localeCompare(a.date));
+        .sort((a, b) =>
+          b.sessionDate.localeCompare(a.sessionDate)
+        );
 
       return {
         ...patient,
         person: peopleById.get(patient.personId),
         sessionCount: patientSessions.length,
-        lastSession: patientSessions[0]?.date ?? null,
+        lastSession: patientSessions[0]?.sessionDate ?? null,
       };
     })
     .filter((patient) => patient.person);

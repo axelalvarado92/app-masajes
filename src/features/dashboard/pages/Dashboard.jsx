@@ -14,11 +14,53 @@ import PageHeading from "../../../components/ui/PageHeading.jsx";
 import MetricCard from "../../../components/ui/MetricCard.jsx";
 import EmptyState from "../../../components/ui/EmptyState.jsx";
 
+const TIME_ZONE = "America/Argentina/Buenos_Aires";
+
+function getArgentinaDate(timestamp) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(timestamp));
+}
+
 function formatDate(date) {
-  return new Date(`${date}T00:00:00`).toLocaleDateString("es-AR", {
+  if (!date) return "Fecha pendiente";
+
+  return new Date(`${date}T12:00:00-03:00`).toLocaleDateString("es-AR", {
+    timeZone: TIME_ZONE,
     day: "2-digit",
     month: "short",
   });
+}
+
+function formatAppointmentDate(timestamp) {
+  return new Date(timestamp).toLocaleDateString("es-AR", {
+    timeZone: TIME_ZONE,
+    day: "2-digit",
+    month: "short",
+  });
+}
+
+function formatAppointmentTime(timestamp) {
+  return new Date(timestamp).toLocaleTimeString("es-AR", {
+    timeZone: TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+}
+
+function formatEventTime(event) {
+  if (event.startTime && event.endTime) {
+    return `${event.startTime} – ${event.endTime}`;
+  }
+
+  if (event.startTime) return `Desde ${event.startTime}`;
+  if (event.endTime) return `Hasta ${event.endTime}`;
+
+  return "Horario pendiente";
 }
 
 function getPersonName(person) {
@@ -37,16 +79,17 @@ export default function Dashboard({
   onAddPatient,
   onAddEvent,
 }) {
-  const today = new Date().toLocaleDateString("en-CA");
+  const today = getArgentinaDate(new Date());
 
   const peopleById = new Map(people.map((person) => [person.id, person]));
 
   const upcomingAppointments = appointments
     .filter((appointment) =>
-      appointment.date >= today && appointment.status === "confirmed"
+      getArgentinaDate(appointment.appointmentDate) >= today &&
+      appointment.status === "confirmed"
     )
     .sort((a, b) =>
-      `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)
+      a.appointmentDate.localeCompare(b.appointmentDate)
     );
 
   const activePatients = patients.filter((patient) => patient.isActive);
@@ -55,22 +98,26 @@ export default function Dashboard({
     .map((patient) => {
       const patientSessions = sessions
         .filter((session) => session.patientId === patient.id)
-        .sort((a, b) => b.date.localeCompare(a.date));
+        .sort((a, b) => b.sessionDate.localeCompare(a.sessionDate));
 
       return {
         ...patient,
         person: peopleById.get(patient.personId),
         sessionCount: patientSessions.length,
-        lastSession: patientSessions[0]?.date ?? null,
+        lastSession: patientSessions[0]?.sessionDate ?? null,
       };
     })
     .sort((a, b) =>
       (b.lastSession ?? "").localeCompare(a.lastSession ?? "")
     );
 
-  const upcomingEvents = [...events].sort((a, b) =>
-    a.date.localeCompare(b.date)
-  );
+  const upcomingEvents = events
+    .filter(
+      (event) =>
+        event.status === "planned" &&
+        event.eventDate >= today
+    )
+    .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
 
   return (
     <>
@@ -200,9 +247,9 @@ export default function Dashboard({
                   </div>
                   <div className="appointment-info">
                     <strong>{getPersonName(person)}</strong>
-                    <span>{formatDate(appointment.date)}</span>
+                    <span>{formatAppointmentDate(appointment.appointmentDate)}</span>
                     <small>
-                      <Clock3 size={13} /> {appointment.time}
+                      <Clock3 size={13} /> {formatAppointmentTime(appointment.appointmentDate)}
                     </small>
                   </div>
                   <ChevronRight className="list-chevron" size={17} />
@@ -294,8 +341,10 @@ export default function Dashboard({
                   <span className="event-dot" />
                   <div className="event-main">
                     <strong>{event.name}</strong>
-                    <span>{formatDate(event.date)} · {event.time}</span>
-                    <small><MapPin size={12} /> {event.place}</small>
+                    <span>{formatDate(event.eventDate)} · {formatEventTime(event)}</span>
+                    <small>
+                      <MapPin size={12} /> {event.location || "Lugar pendiente"}
+                    </small>
                   </div>
                   <span className="event-count">
                     {contactCount} <small>contactos</small>

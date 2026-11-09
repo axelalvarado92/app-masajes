@@ -10,14 +10,43 @@ import PageHeading from "../../../components/ui/PageHeading.jsx";
 import MetricCard from "../../../components/ui/MetricCard.jsx";
 import EmptyState from "../../../components/ui/EmptyState.jsx";
 
+const TIME_ZONE = "America/Argentina/Buenos_Aires";
+
+function getArgentinaDate(value) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(value));
+
+  const values = Object.fromEntries(
+    parts.map(({ type, value }) => [type, value])
+  );
+
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
 function formatDate(date) {
   if (!date) return "Fecha pendiente";
 
-  return new Date(`${date}T00:00:00`).toLocaleDateString("es-AR", {
+  return new Date(`${date}T12:00:00-03:00`).toLocaleDateString("es-AR", {
+    timeZone: TIME_ZONE,
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
+}
+
+function formatEventTime(event) {
+  if (event.startTime && event.endTime) {
+    return `${event.startTime} – ${event.endTime}`;
+  }
+
+  if (event.startTime) return `Desde ${event.startTime}`;
+  if (event.endTime) return `Hasta ${event.endTime}`;
+
+  return "Horario pendiente";
 }
 
 function getPersonName(person) {
@@ -50,10 +79,15 @@ export default function Events({ events, eventContacts, people, onAddEvent }) {
   });
 
   const totalContacts = eventContacts.length;
+  const today = getArgentinaDate(new Date());
 
   const nextEvent = [...events]
-    .filter((event) => event.date >= new Date().toLocaleDateString("en-CA"))
-    .sort((a, b) => a.date.localeCompare(b.date))[0];
+    .filter(
+      (event) =>
+        event.status === "planned" &&
+        event.eventDate >= today
+    )
+    .sort((a, b) => a.eventDate.localeCompare(b.eventDate))[0];
 
   return (
     <>
@@ -81,7 +115,7 @@ export default function Events({ events, eventContacts, people, onAddEvent }) {
         <MetricCard
           icon={CalendarDays}
           label="Próximo evento"
-          value={nextEvent ? formatDate(nextEvent.date) : "—"}
+          value={nextEvent ? formatDate(nextEvent.eventDate) : "—"}
           detail={nextEvent?.name ?? "Sin eventos próximos"}
         />
       </div>
@@ -95,21 +129,23 @@ export default function Events({ events, eventContacts, people, onAddEvent }) {
               </div>
               <span>JORNADA DE BIENESTAR</span>
               <div className="event-banner-date">
-                {formatDate(event.date)}
+                {formatDate(event.eventDate)}
               </div>
             </div>
 
             <div className="event-card-content">
               <h2>{event.name}</h2>
 
+              {event.description && <p>{event.description}</p>}
+
               <p>
                 <Clock3 size={15} />
-                {event.time}
+                {formatEventTime(event)}
               </p>
 
               <p>
                 <MapPin size={15} />
-                {event.place}
+                {event.location || "Lugar pendiente"}
               </p>
 
               <div className="event-card-footer">

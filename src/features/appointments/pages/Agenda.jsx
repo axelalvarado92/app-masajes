@@ -8,11 +8,32 @@ import {
 import PageHeading from "../../../components/ui/PageHeading.jsx";
 import EmptyState from "../../../components/ui/EmptyState.jsx";
 
-function formatDate(date) {
-  return new Date(`${date}T00:00:00`).toLocaleDateString("es-AR", {
+const TIME_ZONE = "America/Argentina/Buenos_Aires";
+
+function getArgentinaDate(timestamp) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(timestamp));
+}
+
+function formatDate(timestamp) {
+  return new Date(timestamp).toLocaleDateString("es-AR", {
+    timeZone: TIME_ZONE,
     weekday: "short",
     day: "2-digit",
     month: "short",
+  });
+}
+
+function formatTime(timestamp) {
+  return new Date(timestamp).toLocaleTimeString("es-AR", {
+    timeZone: TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
   });
 }
 
@@ -29,16 +50,17 @@ const statusLabels = {
 };
 
 export default function Agenda({ people, appointments, onAddPatient }) {
-  const today = new Date().toLocaleDateString("en-CA");
+  const today = getArgentinaDate(new Date());
 
   const peopleById = new Map(people.map((person) => [person.id, person]));
 
   const upcomingAppointments = appointments
     .filter((appointment) =>
-      appointment.date >= today && appointment.status === "confirmed"
+      getArgentinaDate(appointment.appointmentDate) >= today &&
+      appointment.status === "confirmed"
     )
     .sort((a, b) =>
-      `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)
+      a.appointmentDate.localeCompare(b.appointmentDate)
     );
 
   const totalDuration = upcomingAppointments.reduce(
@@ -85,14 +107,14 @@ export default function Agenda({ people, appointments, onAddPatient }) {
               return (
                 <div className="agenda-row" key={appointment.id}>
                   <span className="agenda-time">
-                    {appointment.time}
+                    {formatTime(appointment.appointmentDate)}
                   </span>
                   <span className="agenda-line" />
                   <div className="agenda-card">
                     <div>
                       <strong>{getPersonName(person)}</strong>
                       <span>
-                        {formatDate(appointment.date)} · {appointment.durationMinutes} min
+                        {formatDate(appointment.appointmentDate)} · {appointment.durationMinutes} min
                       </span>
                     </div>
                     <span className="status-pill">
