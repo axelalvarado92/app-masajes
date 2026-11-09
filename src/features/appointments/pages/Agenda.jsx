@@ -51,7 +51,6 @@ const statusLabels = {
 
 export default function Agenda({ people, appointments, onAddPatient }) {
   const today = getArgentinaDate(new Date());
-
   const peopleById = new Map(people.map((person) => [person.id, person]));
 
   const upcomingAppointments = appointments
