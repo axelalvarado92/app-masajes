@@ -1,3 +1,4 @@
+
 import Sidebar from "./Sidebar.jsx";
 import Topbar from "./Topbar.jsx";
 import PWAUpdatePrompt from "../ui/PWAUpdatePrompt.jsx";
@@ -13,6 +14,8 @@ function AppLayout({
   onNotification,
   notice,
   onDismissNotice,
+  userEmail,
+  onSignOut,
   children,
 }) {
   return (
@@ -20,6 +23,8 @@ function AppLayout({
       <Sidebar
         mobileMenuOpen={mobileMenuOpen}
         onClose={onCloseMobileMenu}
+        userEmail={userEmail}
+        onSignOut={onSignOut}
       />
 
       {mobileMenuOpen && (

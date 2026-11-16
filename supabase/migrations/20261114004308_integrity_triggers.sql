@@ -40,15 +40,25 @@ BEGIN
         RETURN NEW;
     END IF;
 
-    SELECT person_id
+        SELECT person_id
     INTO v_appointment_person_id
     FROM public.appointments
-    WHERE id = NEW.appointment_id;
+    WHERE id = NEW.appointment_id
+    FOR SHARE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Appointment not found.';
+    END IF;
 
     SELECT person_id
     INTO v_patient_person_id
     FROM public.patients
-    WHERE id = NEW.patient_id;
+    WHERE id = NEW.patient_id
+    FOR SHARE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Patient not found.';
+    END IF;
 
     IF v_appointment_person_id IS DISTINCT FROM v_patient_person_id THEN
         RAISE EXCEPTION
@@ -174,7 +184,7 @@ BEGIN
     INTO v_process_status
     FROM public.care_processes
     WHERE id = NEW.care_process_id
-    FOR UPDATE;
+    FOR SHARE;
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Care process not found.';
@@ -211,7 +221,8 @@ BEGIN
     SELECT is_active
     INTO v_is_active
     FROM public.treatments
-    WHERE id = NEW.treatment_id;
+    WHERE id = NEW.treatment_id
+    FOR SHARE;
 
     IF NOT FOUND OR NOT v_is_active THEN
         RAISE EXCEPTION
@@ -244,7 +255,8 @@ BEGIN
     SELECT is_active
     INTO v_is_active
     FROM public.body_areas
-    WHERE id = NEW.body_area_id;
+    WHERE id = NEW.body_area_id
+    FOR SHARE;
 
     IF NOT FOUND OR NOT v_is_active THEN
         RAISE EXCEPTION

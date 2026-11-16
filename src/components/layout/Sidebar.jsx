@@ -1,14 +1,16 @@
+
 import { NavLink } from "react-router-dom";
 import {
   CalendarDays,
   ChartNoAxesColumnIncreasing,
-  ChevronDown,
   LayoutDashboard,
+  LogOut,
   MapPin,
   Settings,
   UsersRound,
   X,
 } from "lucide-react";
+
 import ConnectionStatus from "../ui/ConnectionStatus.jsx";
 import { routePaths } from "../../app/router/index.jsx";
 
@@ -20,7 +22,14 @@ const navigation = [
   { label: "Estadísticas", icon: ChartNoAxesColumnIncreasing },
 ];
 
-function Sidebar({ mobileMenuOpen, onClose }) {
+function Sidebar({
+  mobileMenuOpen,
+  onClose,
+  userEmail,
+  onSignOut,
+}) {
+  const initials = userEmail?.charAt(0).toUpperCase() ?? "A";
+
   return (
     <aside className={`sidebar ${mobileMenuOpen ? "sidebar-open" : ""}`}>
       <div className="brand">
@@ -81,12 +90,21 @@ function Sidebar({ mobileMenuOpen, onClose }) {
         </NavLink>
 
         <div className="profile">
-          <div className="avatar avatar-owner">SB</div>
+          <div className="avatar avatar-owner">{initials}</div>
+
           <div className="profile-info">
-            <strong>Tu espacio</strong>
-            <span>Cuenta de demostración</span>
+            <strong>Administrador</strong>
+            <span title={userEmail}>{userEmail}</span>
           </div>
-          <ChevronDown size={16} />
+
+          <button
+            className="sidebar-logout"
+            onClick={onSignOut}
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión"
+          >
+            <LogOut size={17} />
+          </button>
         </div>
       </div>
     </aside>
