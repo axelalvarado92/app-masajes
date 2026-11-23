@@ -14,6 +14,8 @@ import {
   routePaths,
 } from "./router/index.jsx";
 
+import CareProcesses from "../features/care-processes/pages/CareProcesses.jsx";
+
 import Dashboard from "../features/dashboard/pages/Dashboard.jsx";
 import Agenda from "../features/appointments/pages/Agenda.jsx";
 import Patients from "../features/people/pages/Clients.jsx";
@@ -31,6 +33,13 @@ import {
   updatePatient,
   setPatientActive,
 } from "../services/patients/patientService.js";
+
+import {
+  getCareProcesses,
+  createCareProcess,
+  updateCareProcess,
+  changeCareProcessStatus,
+} from "../services/careProcesses/careProcessService.js";
 
 import {
   LoginScreen,
@@ -76,6 +85,11 @@ function AuthenticatedApp({ user, onSignOut }) {
   const [patientsError, setPatientsError] = useState("");
   const [showPatientForm, setShowPatientForm] = useState(false);
   const [savingPatient, setSavingPatient] = useState(false);
+  const [careProcesses, setCareProcesses] = useState([]);
+  const [careProcessesLoading, setCareProcessesLoading] = useState(true);
+  const [careProcessesError, setCareProcessesError] = useState("");
+  const [showCreateProcessForm, setShowCreateProcessForm] = useState(false);
+  const [savingCareProcess, setSavingCareProcess] = useState(false);
 
   const {
     people,
@@ -111,6 +125,25 @@ function AuthenticatedApp({ user, onSignOut }) {
     }
   }, []);
 
+  const loadCareProcesses = useCallback(async () => {
+    setCareProcessesLoading(true);
+    setCareProcessesError("");
+  
+    try {
+      const data = await getCareProcesses();
+      setCareProcesses(data);
+      return true;
+    } catch (error) {
+      console.error("Error al cargar procesos:", error);
+      setCareProcessesError(
+        "No se pudieron cargar los procesos desde Supabase."
+      );
+      return false;
+    } finally {
+      setCareProcessesLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
 
@@ -139,6 +172,37 @@ function AuthenticatedApp({ user, onSignOut }) {
 
     initializePatients();
 
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+  
+    async function initializeCareProcesses() {
+      try {
+        const data = await getCareProcesses();
+  
+        if (!active) return;
+  
+        setCareProcesses(data);
+      } catch (error) {
+        if (!active) return;
+  
+        console.error("Error al cargar procesos:", error);
+        setCareProcessesError(
+          "No se pudieron cargar los procesos desde Supabase."
+        );
+      } finally {
+        if (active) {
+          setCareProcessesLoading(false);
+        }
+      }
+    }
+  
+    initializeCareProcesses();
+  
     return () => {
       active = false;
     };
@@ -228,6 +292,82 @@ function AuthenticatedApp({ user, onSignOut }) {
     }
   }
 
+  function openCareProcessForm() {
+    if (patientRecords.length === 0) {
+      setNotice("Primero necesitás registrar al menos un paciente.");
+      navigate("Pacientes");
+      return;
+    }
+  
+    navigate("Procesos");
+    setShowCreateProcessForm(true);
+  }
+  
+  function closeCareProcessForm() {
+    if (savingCareProcess) return;
+  
+    setShowCreateProcessForm(false);
+  }
+  
+  async function handleCreateCareProcess(processData) {
+    setSavingCareProcess(true);
+  
+    try {
+      await createCareProcess(processData);
+      setShowCreateProcessForm(false);
+  
+      const refreshed = await loadCareProcesses();
+  
+      setNotice(
+        refreshed
+          ? "Proceso creado correctamente."
+          : "El proceso se creó, pero no se pudo actualizar el listado. Intentá recargarlo."
+      );
+    } finally {
+      setSavingCareProcess(false);
+    }
+  }
+  
+  async function handleUpdateCareProcess(processId, processData) {
+    setSavingCareProcess(true);
+  
+    try {
+      await updateCareProcess(processId, processData);
+  
+      const refreshed = await loadCareProcesses();
+  
+      if (!refreshed) {
+        throw new Error(
+          "Los cambios se guardaron, pero no se pudo actualizar el listado."
+        );
+      }
+  
+      setNotice("Proceso actualizado correctamente.");
+    } finally {
+      setSavingCareProcess(false);
+    }
+  }
+  
+  async function handleChangeCareProcessStatus(processId, status) {
+    setSavingCareProcess(true);
+  
+    try {
+      await changeCareProcessStatus(processId, status);
+  
+      const refreshed = await loadCareProcesses();
+  
+      if (!refreshed) {
+        throw new Error(
+          "El estado se actualizó, pero no se pudo refrescar el proceso."
+        );
+      }
+  
+      setNotice("Estado del proceso actualizado correctamente.");
+    } finally {
+      setSavingCareProcess(false);
+    }
+  }
+
   const filteredPeople = people.filter((person) =>
     `${person.firstName} ${person.lastName ?? ""} ${person.phone ?? ""} ${person.email ?? ""}`
       .toLowerCase()
@@ -278,6 +418,24 @@ function AuthenticatedApp({ user, onSignOut }) {
           onEditPatient={handleUpdatePatient}
           onSetPatientActive={handleSetPatientActive}
           savingPatient={savingPatient}
+        />
+      ),
+
+      CareProcesses: (
+        <CareProcesses
+          processes={careProcesses}
+          patients={patientRecords}
+          people={patientPeople}
+          loading={careProcessesLoading}
+          loadError={careProcessesError}
+          onRetry={loadCareProcesses}
+          showCreateForm={showCreateProcessForm}
+          onAddProcess={openCareProcessForm}
+          onCancelCreate={closeCareProcessForm}
+          onCreateProcess={handleCreateCareProcess}
+          onUpdateProcess={handleUpdateCareProcess}
+          onChangeStatus={handleChangeCareProcessStatus}
+          saving={savingCareProcess}
         />
       ),
 

@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import {
   CalendarDays,
   ChartNoAxesColumnIncreasing,
+  ClipboardList,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -18,6 +19,7 @@ const navigation = [
   { label: "Inicio", icon: LayoutDashboard },
   { label: "Agenda", icon: CalendarDays },
   { label: "Pacientes", icon: UsersRound },
+  { label: "Procesos", icon: ClipboardList },
   { label: "Eventos", icon: MapPin },
   { label: "Estadísticas", icon: ChartNoAxesColumnIncreasing },
 ];

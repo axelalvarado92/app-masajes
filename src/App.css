@@ -2465,3 +2465,128 @@ td strong {
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
 }
+
+/* ─── Care processes: filters ────────────────────────── */
+
+.care-process-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.care-process-filters select {
+  min-height: 38px;
+  min-width: 150px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  outline: none;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 11px;
+}
+
+.care-process-filters select:focus {
+  border-color: var(--color-primary);
+}
+
+/* ─── Care processes: status ─────────────────────────── */
+
+.care-process-status-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.care-process-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.care-process-status.status-in_progress {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-color: rgba(2, 147, 239, 0.2);
+}
+
+.care-process-status.status-paused {
+  color: #f0b94b;
+  background: rgba(240, 185, 75, 0.1);
+  border-color: rgba(240, 185, 75, 0.2);
+}
+
+.care-process-status.status-completed {
+  color: #42c98a;
+  background: rgba(66, 201, 138, 0.1);
+  border-color: rgba(66, 201, 138, 0.2);
+}
+
+.care-process-status.status-cancelled {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* ─── Care processes: actions ────────────────────────── */
+
+.care-process-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.care-process-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.care-process-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ─── Care processes: form hints ─────────────────────── */
+
+.care-process-hint {
+  margin: -8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ─── Care processes: responsive ─────────────────────── */
+
+@media (max-width: 640px) {
+  .care-process-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .care-process-filters select {
+    width: 100%;
+  }
+
+  .care-process-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .care-process-actions button {
+    width: 100%;
+  }
+}
