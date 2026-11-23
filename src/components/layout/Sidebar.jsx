@@ -9,6 +9,7 @@ import {
   MapPin,
   Settings,
   UsersRound,
+  ClipboardCheck,
   X,
 } from "lucide-react";
 
@@ -20,6 +21,7 @@ const navigation = [
   { label: "Agenda", icon: CalendarDays },
   { label: "Pacientes", icon: UsersRound },
   { label: "Procesos", icon: ClipboardList },
+  { label: "Sesiones", icon: ClipboardCheck },
   { label: "Eventos", icon: MapPin },
   { label: "Estadísticas", icon: ChartNoAxesColumnIncreasing },
 ];

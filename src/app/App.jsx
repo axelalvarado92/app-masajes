@@ -15,6 +15,7 @@ import {
 } from "./router/index.jsx";
 
 import CareProcesses from "../features/care-processes/pages/CareProcesses.jsx";
+import Sessions from "../features/sessions/pages/Sessions.jsx";
 
 import Dashboard from "../features/dashboard/pages/Dashboard.jsx";
 import Agenda from "../features/appointments/pages/Agenda.jsx";
@@ -40,6 +41,14 @@ import {
   updateCareProcess,
   changeCareProcessStatus,
 } from "../services/careProcesses/careProcessService.js";
+
+import {
+  getSessions,
+  createSession,
+  updateSession,
+} from "../services/sessions/sessionService.js";
+
+import { getCatalogItems } from "../services/catalogs/catalogService.js";
 
 import {
   LoginScreen,
@@ -90,6 +99,14 @@ function AuthenticatedApp({ user, onSignOut }) {
   const [careProcessesError, setCareProcessesError] = useState("");
   const [showCreateProcessForm, setShowCreateProcessForm] = useState(false);
   const [savingCareProcess, setSavingCareProcess] = useState(false);
+  const [sessionRecords, setSessionRecords] = useState([]);
+  const [sessionsLoading, setSessionsLoading] = useState(true);
+  const [sessionsError, setSessionsError] = useState("");
+
+  const [treatments, setTreatments] = useState([]);
+  const [bodyAreas, setBodyAreas] = useState([]);
+
+  const [savingSession, setSavingSession] = useState(false);
 
   const {
     people,
@@ -141,6 +158,36 @@ function AuthenticatedApp({ user, onSignOut }) {
       return false;
     } finally {
       setCareProcessesLoading(false);
+    }
+  }, []);
+
+  const loadSessionData = useCallback(async () => {
+    setSessionsLoading(true);
+    setSessionsError("");
+
+    try {
+      const [sessionsData, treatmentsData, bodyAreasData] =
+        await Promise.all([
+          getSessions(),
+          getCatalogItems("treatments"),
+          getCatalogItems("bodyAreas"),
+        ]);
+
+      setSessionRecords(sessionsData);
+      setTreatments(treatmentsData);
+      setBodyAreas(bodyAreasData);
+
+      return true;
+    } catch (error) {
+      console.error("Error al cargar sesiones:", error);
+
+      setSessionsError(
+        "No se pudieron cargar las sesiones desde Supabase."
+      );
+
+      return false;
+    } finally {
+      setSessionsLoading(false);
     }
   }, []);
 
@@ -207,6 +254,22 @@ function AuthenticatedApp({ user, onSignOut }) {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function initializeSessions() {
+      if (!active) return;
+
+      await loadSessionData();
+    }
+
+    initializeSessions();
+
+    return () => {
+      active = false;
+    };
+  }, [loadSessionData]);
 
   function navigate(page) {
     const path = routePaths[page];
@@ -368,6 +431,44 @@ function AuthenticatedApp({ user, onSignOut }) {
     }
   }
 
+  async function handleCreateSession(sessionData) {
+    setSavingSession(true);
+
+    try {
+      await createSession(sessionData);
+
+      const refreshed = await loadSessionData();
+
+      setNotice(
+        refreshed
+          ? "Sesión registrada correctamente."
+          : "La sesión fue registrada, pero no se pudo actualizar el listado. Intentá recargarlo."
+      );
+    } finally {
+      setSavingSession(false);
+    }
+  }
+
+  async function handleUpdateSession(sessionId, sessionData) {
+    setSavingSession(true);
+
+    try {
+      await updateSession(sessionId, sessionData);
+
+      const refreshed = await loadSessionData();
+
+      if (!refreshed) {
+        throw new Error(
+          "Los cambios se guardaron, pero no se pudo actualizar el listado."
+        );
+      }
+
+      setNotice("Sesión actualizada correctamente.");
+    } finally {
+      setSavingSession(false);
+    }
+  }
+
   const filteredPeople = people.filter((person) =>
     `${person.firstName} ${person.lastName ?? ""} ${person.phone ?? ""} ${person.email ?? ""}`
       .toLowerCase()
@@ -436,6 +537,23 @@ function AuthenticatedApp({ user, onSignOut }) {
           onUpdateProcess={handleUpdateCareProcess}
           onChangeStatus={handleChangeCareProcessStatus}
           saving={savingCareProcess}
+        />
+      ),
+
+      Sessions: (
+        <Sessions
+          sessions={sessionRecords}
+          patients={patientRecords}
+          people={patientPeople}
+          treatments={treatments}
+          bodyAreas={bodyAreas}
+          processes={careProcesses}
+          loading={sessionsLoading}
+          loadError={sessionsError}
+          onRetry={loadSessionData}
+          onCreateSession={handleCreateSession}
+          onUpdateSession={handleUpdateSession}
+          saving={savingSession}
         />
       ),
 
