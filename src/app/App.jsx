@@ -48,6 +48,17 @@ import {
   updateSession,
 } from "../services/sessions/sessionService.js";
 
+import {
+  getAppointments,
+  createAppointment,
+  updateAppointment,
+  rescheduleAppointment,
+  completeAppointment,
+  changeAppointmentStatus,
+} from "../services/appointments/appointmentService.js";
+
+import { createPerson } from "../services/people/peopleService.js";
+
 import { getCatalogItems } from "../services/catalogs/catalogService.js";
 
 import {
@@ -102,6 +113,11 @@ function AuthenticatedApp({ user, onSignOut }) {
   const [sessionRecords, setSessionRecords] = useState([]);
   const [sessionsLoading, setSessionsLoading] = useState(true);
   const [sessionsError, setSessionsError] = useState("");
+  const [appointmentRecords, setAppointmentRecords] = useState([]);
+  const [appointmentsLoading, setAppointmentsLoading] = useState(true);
+  const [appointmentsError, setAppointmentsError] = useState("");
+  const [savingAppointment, setSavingAppointment] = useState(false);
+  const [savingPerson, setSavingPerson] = useState(false);
 
   const [treatments, setTreatments] = useState([]);
   const [bodyAreas, setBodyAreas] = useState([]);
@@ -191,6 +207,28 @@ function AuthenticatedApp({ user, onSignOut }) {
     }
   }, []);
 
+  const loadAppointments = useCallback(async () => {
+    setAppointmentsLoading(true);
+    setAppointmentsError("");
+  
+    try {
+      const data = await getAppointments();
+      setAppointmentRecords(data);
+  
+      return true;
+    } catch (error) {
+      console.error("Error al cargar turnos:", error);
+  
+      setAppointmentsError(
+        "No se pudieron cargar los turnos desde Supabase."
+      );
+  
+      return false;
+    } finally {
+      setAppointmentsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
 
@@ -270,6 +308,38 @@ function AuthenticatedApp({ user, onSignOut }) {
       active = false;
     };
   }, [loadSessionData]);
+
+  useEffect(() => {
+    let active = true;
+  
+    async function initializeAppointments() {
+      try {
+        const data = await getAppointments();
+  
+        if (!active) return;
+  
+        setAppointmentRecords(data);
+      } catch (error) {
+        if (!active) return;
+  
+        console.error("Error al cargar turnos:", error);
+  
+        setAppointmentsError(
+          "No se pudieron cargar los turnos desde Supabase."
+        );
+      } finally {
+        if (active) {
+          setAppointmentsLoading(false);
+        }
+      }
+    }
+  
+    initializeAppointments();
+  
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function navigate(page) {
     const path = routePaths[page];
@@ -469,11 +539,138 @@ function AuthenticatedApp({ user, onSignOut }) {
     }
   }
 
-  const filteredPeople = people.filter((person) =>
-    `${person.firstName} ${person.lastName ?? ""} ${person.phone ?? ""} ${person.email ?? ""}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+  async function handleCreatePerson(personData) {
+    setSavingPerson(true);
+  
+    try {
+      const person = await createPerson(personData);
+      const refreshed = await loadPatients();
+  
+      if (!refreshed) {
+        throw new Error(
+          "La persona se creó, pero no se pudo actualizar el listado."
+        );
+      }
+  
+      setNotice("Persona registrada correctamente.");
+  
+      return person;
+    } finally {
+      setSavingPerson(false);
+    }
+  }
+  
+  async function handleCreateAppointment(appointmentData) {
+    setSavingAppointment(true);
+  
+    try {
+      await createAppointment(appointmentData);
+  
+      const refreshed = await loadAppointments();
+  
+      if (!refreshed) {
+        throw new Error(
+          "El turno se creó, pero no se pudo actualizar la agenda."
+        );
+      }
+  
+      setNotice("Turno creado correctamente.");
+    } finally {
+      setSavingAppointment(false);
+    }
+  }
+  
+  async function handleUpdateAppointment(appointmentId, appointmentData) {
+    setSavingAppointment(true);
+  
+    try {
+      const currentAppointment = appointmentRecords.find(
+        (appointment) => appointment.id === appointmentId
+      );
+  
+      if (!currentAppointment) {
+        throw new Error("No se encontró el turno que querés actualizar.");
+      }
+  
+      await updateAppointment(appointmentId, appointmentData);
+  
+      if (
+        new Date(currentAppointment.appointmentDate).getTime() !==
+        new Date(appointmentData.appointmentDate).getTime()
+      ) {
+        await rescheduleAppointment(
+          appointmentId,
+          appointmentData.appointmentDate
+        );
+      }
+  
+      const refreshed = await loadAppointments();
+  
+      if (!refreshed) {
+        throw new Error(
+          "Los cambios se guardaron, pero no se pudo actualizar la agenda."
+        );
+      }
+  
+      setNotice("Turno actualizado correctamente.");
+    } finally {
+      setSavingAppointment(false);
+    }
+  }
+  
+  async function handleChangeAppointmentStatus(appointmentId, status) {
+    setSavingAppointment(true);
+  
+    try {
+      if (status === "completed") {
+        await completeAppointment(appointmentId);
+  
+        const [appointmentsRefreshed, patientsRefreshed, sessionsRefreshed] =
+          await Promise.all([
+            loadAppointments(),
+            loadPatients(),
+            loadSessionData(),
+          ]);
+  
+        if (
+          !appointmentsRefreshed ||
+          !patientsRefreshed ||
+          !sessionsRefreshed
+        ) {
+          setNotice(
+            "El turno se completó, pero no se pudieron actualizar todos los listados."
+          );
+          return;
+        }
+  
+        setNotice(
+          "Turno completado. Se registraron el paciente y la sesión."
+        );
+  
+        return;
+      }
+  
+      await changeAppointmentStatus(appointmentId, status);
+  
+      const refreshed = await loadAppointments();
+  
+      if (!refreshed) {
+        throw new Error(
+          "El estado se actualizó, pero no se pudo refrescar la agenda."
+        );
+      }
+  
+      const messages = {
+        confirmed: "Turno confirmado nuevamente.",
+        cancelled: "Turno cancelado correctamente.",
+        no_show: "Se registró que la persona no asistió.",
+      };
+  
+      setNotice(messages[status]);
+    } finally {
+      setSavingAppointment(false);
+    }
+  }
 
   const filteredPatientPeople = patientPeople.filter((person) =>
     `${person.firstName} ${person.lastName ?? ""} ${person.phone ?? ""} ${person.email ?? ""}`
@@ -499,8 +696,17 @@ function AuthenticatedApp({ user, onSignOut }) {
 
       Agenda: (
         <Agenda
-          people={filteredPeople}
-          appointments={appointments}
+          people={patientPeople}
+          appointments={appointmentRecords}
+          loading={appointmentsLoading}
+          loadError={appointmentsError}
+          onRetry={loadAppointments}
+          onCreatePerson={handleCreatePerson}
+          onCreateAppointment={handleCreateAppointment}
+          onUpdateAppointment={handleUpdateAppointment}
+          onChangeAppointmentStatus={handleChangeAppointmentStatus}
+          savingAppointment={savingAppointment}
+          savingPerson={savingPerson}
         />
       ),
 

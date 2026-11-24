@@ -2931,3 +2931,110 @@ td strong {
     grid-template-columns: 1fr;
   }
 }
+
+/* Agenda: acciones y formularios */
+
+.agenda-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+.agenda-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid #303847;
+  border-radius: 9px;
+  background: #151922;
+  color: #d5dce8;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.agenda-secondary-button:hover {
+  background: #1c2230;
+  border-color: #0293ef;
+}
+
+.agenda-secondary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.agenda-card-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.agenda-appointment-notes {
+  margin: 8px 0 0;
+  color: #9ba6b8;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.agenda-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.agenda-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.agenda-actions .icon-button {
+  width: 30px;
+  height: 30px;
+}
+
+.agenda-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 0;
+  color: #e5a5a5;
+}
+
+.status-confirmed {
+  color: #8bc8f5;
+}
+
+.status-cancelled {
+  color: #e6a0a0;
+}
+
+.status-no_show {
+  color: #e8c18b;
+}
+
+@media (max-width: 640px) {
+  .agenda-toolbar {
+    justify-content: stretch;
+  }
+
+  .agenda-toolbar .agenda-secondary-button {
+    width: 100%;
+  }
+
+  .agenda-card-footer {
+    align-items: flex-start;
+  }
+
+  .agenda-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
