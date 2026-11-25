@@ -1,4 +1,3 @@
-
 import {
   CalendarDays,
   ChartNoAxesColumnIncreasing,
@@ -75,10 +74,14 @@ export default function Dashboard({
   sessions,
   events,
   eventContacts,
+  eventsLoading,
+  eventsError,
+  onRetryEvents,
   onNavigate,
   onAddPatient,
-  onAddEvent,
+  onOpenNewEvent,
 }) {
+
   const today = getArgentinaDate(new Date());
 
   const peopleById = new Map(people.map((person) => [person.id, person]));
@@ -126,7 +129,6 @@ export default function Dashboard({
         title="Bienvenido Fran!"
         description="Este es el resumen de tu espacio de masajes."
       />
-
       <section className="metrics-grid">
         <MetricCard
           icon={UsersRound}
@@ -143,7 +145,11 @@ export default function Dashboard({
         <MetricCard
           icon={MapPin}
           label="Eventos programados"
-          value={events.filter((event) => event.status === "planned").length}
+          value={
+            eventsLoading
+              ? "—"
+              : events.filter((event) => event.status === "planned").length
+          }
           detail="Jornadas planificadas"
         />
         <MetricCard
@@ -276,7 +282,10 @@ export default function Dashboard({
           <small>Crear ficha de paciente</small>
           <ChevronRight className="quick-arrow" size={17} />
         </button>
-        <button className="quick-action" onClick={onAddEvent}>
+        <button
+          className="quick-action"
+          onClick={onOpenNewEvent}
+        >
           <span className="quick-icon"><MapPin size={21} /></span>
           <strong>Nuevo evento</strong>
           <small>Crear una jornada</small>
@@ -331,29 +340,51 @@ export default function Dashboard({
             </button>
           </div>
           <div className="event-list">
-            {upcomingEvents.slice(0, 3).map((event) => {
-              const contactCount = eventContacts.filter(
-                (contact) => contact.eventId === event.id
-              ).length;
-
-              return (
-                <div className="event-item" key={event.id}>
-                  <span className="event-dot" />
-                  <div className="event-main">
-                    <strong>{event.name}</strong>
-                    <span>{formatDate(event.eventDate)} · {formatEventTime(event)}</span>
-                    <small>
-                      <MapPin size={12} /> {event.location || "Lugar pendiente"}
-                    </small>
-                  </div>
-                  <span className="event-count">
-                    {contactCount} <small>contactos</small>
-                  </span>
-                </div>
-              );
-            })}
-            {upcomingEvents.length === 0 && (
-              <EmptyState text="Todavía no hay eventos registrados." />
+            {eventsLoading ? (
+              <p>Cargando eventos...</p>
+            ) : eventsError ? (
+              <div>
+                <p>{eventsError}</p>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={onRetryEvents}
+                >
+                  Reintentar
+                </button>
+              </div>
+            ) : (
+              <>
+                {upcomingEvents.slice(0, 3).map((event) => {
+                  const contactCount = eventContacts.filter(
+                    (contact) => contact.eventId === event.id
+                  ).length;
+          
+                  return (
+                    <div className="event-item" key={event.id}>
+                      <span className="event-dot" />
+          
+                      <div className="event-main">
+                        <strong>{event.name}</strong>
+                        <span>
+                          {formatDate(event.eventDate)} · {formatEventTime(event)}
+                        </span>
+                        <small>
+                          <MapPin size={12} /> {event.location || "Lugar pendiente"}
+                        </small>
+                      </div>
+          
+                      <span className="event-count">
+                        {contactCount} <small>contactos</small>
+                      </span>
+                    </div>
+                  );
+                })}
+          
+                {upcomingEvents.length === 0 && (
+                  <EmptyState text="Todavía no hay eventos próximos programados." />
+                )}
+              </>
             )}
           </div>
         </div>

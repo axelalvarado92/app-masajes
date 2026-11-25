@@ -3038,3 +3038,122 @@ td strong {
     justify-content: flex-end;
   }
 }
+
+/* EVENTOS: administración */
+
+.event-card-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.event-card-title-row h2 {
+  margin: 0;
+}
+
+.event-status-control {
+  display: grid;
+  gap: 7px;
+  margin-top: 16px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.event-status-control select,
+.event-contact-add select,
+.event-contact-item textarea,
+.event-contact-add textarea {
+  width: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: var(--surface-secondary);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.event-internal-notes {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--surface-secondary);
+}
+
+.event-internal-notes strong,
+.event-contacts-heading strong {
+  font-size: 0.85rem;
+}
+
+.event-internal-notes p {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+}
+
+.event-contacts {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.event-contacts-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.event-contacts-heading span {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.event-contact-list {
+  display: grid;
+  gap: 12px;
+}
+
+.event-contact-item,
+.event-contact-add {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--surface-secondary);
+}
+
+.event-contact-item-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.event-contact-item label,
+.event-contact-add label {
+  display: grid;
+  gap: 7px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.event-contact-save {
+  justify-self: start;
+}
+
+.event-contact-remove {
+  flex-shrink: 0;
+}
+
+.event-contacts-empty {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.event-contact-item textarea,
+.event-contact-add textarea {
+  resize: vertical;
+}

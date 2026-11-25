@@ -57,6 +57,17 @@ import {
   changeAppointmentStatus,
 } from "../services/appointments/appointmentService.js";
 
+import {
+  getEvents,
+  getEventContacts,
+  createEvent,
+  updateEvent,
+  changeEventStatus,
+  createEventContact,
+  updateEventContact,
+  deleteEventContact,
+} from "../services/events/eventService.js";
+
 import { createPerson } from "../services/people/peopleService.js";
 
 import { getCatalogItems } from "../services/catalogs/catalogService.js";
@@ -123,6 +134,12 @@ function AuthenticatedApp({ user, onSignOut }) {
   const [bodyAreas, setBodyAreas] = useState([]);
 
   const [savingSession, setSavingSession] = useState(false);
+  const [eventRecords, setEventRecords] = useState([]);
+  const [eventCreateRequest, setEventCreateRequest] = useState(0);
+  const [eventContactRecords, setEventContactRecords] = useState([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
+  const [eventsError, setEventsError] = useState("");
+  const [savingEvent, setSavingEvent] = useState(false);
 
   const {
     people,
@@ -131,7 +148,6 @@ function AuthenticatedApp({ user, onSignOut }) {
     sessions,
     events,
     eventContacts,
-    addDemoEvent,
   } = useDemoData(setNotice);
 
   const loadPatients = useCallback(async () => {
@@ -226,6 +242,33 @@ function AuthenticatedApp({ user, onSignOut }) {
       return false;
     } finally {
       setAppointmentsLoading(false);
+    }
+  }, []);
+
+  const loadEvents = useCallback(async () => {
+    setEventsLoading(true);
+    setEventsError("");
+  
+    try {
+      const [eventsData, contactsData] = await Promise.all([
+        getEvents(),
+        getEventContacts(),
+      ]);
+  
+      setEventRecords(eventsData);
+      setEventContactRecords(contactsData);
+  
+      return true;
+    } catch (error) {
+      console.error("Error al cargar eventos:", error);
+  
+      setEventsError(
+        "No se pudieron cargar los eventos desde Supabase."
+      );
+  
+      return false;
+    } finally {
+      setEventsLoading(false);
     }
   }, []);
 
@@ -341,6 +384,21 @@ function AuthenticatedApp({ user, onSignOut }) {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+
+    async function initializeEvents() {
+      if (!active) return;
+      await loadEvents();
+    }
+  
+    initializeEvents();
+  
+    return () => {
+      active = false;
+    };
+   }, [loadEvents]);
+
   function navigate(page) {
     const path = routePaths[page];
 
@@ -350,6 +408,11 @@ function AuthenticatedApp({ user, onSignOut }) {
 
     setMobileMenuOpen(false);
     setNotice("");
+  }
+
+  function openNewEventForm() {
+    setEventCreateRequest((current) => current + 1);
+    navigate("Eventos");
   }
 
   function openPatientForm() {
@@ -672,6 +735,126 @@ function AuthenticatedApp({ user, onSignOut }) {
     }
   }
 
+  async function handleCreateEvent(eventData) {
+    setSavingEvent(true);
+  
+    try {
+      await createEvent(eventData);
+  
+      const refreshed = await loadEvents();
+  
+      if (!refreshed) {
+        throw new Error(
+          "El evento se creó, pero no se pudo actualizar el listado."
+        );
+      }
+  
+      setNotice("Evento creado correctamente.");
+    } finally {
+      setSavingEvent(false);
+    }
+  }
+  
+  async function handleUpdateEvent(eventId, eventData) {
+    setSavingEvent(true);
+  
+    try {
+      await updateEvent(eventId, eventData);
+  
+      const refreshed = await loadEvents();
+  
+      if (!refreshed) {
+        throw new Error(
+          "Los cambios se guardaron, pero no se pudo actualizar el listado."
+        );
+      }
+  
+      setNotice("Evento actualizado correctamente.");
+    } finally {
+      setSavingEvent(false);
+    }
+  }
+  
+  async function handleChangeEventStatus(eventId, status) {
+    setSavingEvent(true);
+  
+    try {
+      await changeEventStatus(eventId, status);
+  
+      const refreshed = await loadEvents();
+  
+      if (!refreshed) {
+        throw new Error(
+          "El estado se actualizó, pero no se pudo refrescar el listado."
+        );
+      }
+  
+      setNotice("Estado del evento actualizado correctamente.");
+    } finally {
+      setSavingEvent(false);
+    }
+  }
+  
+  async function handleCreateEventContact(contactData) {
+    setSavingEvent(true);
+  
+    try {
+      await createEventContact(contactData);
+  
+      const refreshed = await loadEvents();
+  
+      if (!refreshed) {
+        throw new Error(
+          "El contacto se vinculó, pero no se pudo actualizar el listado."
+        );
+      }
+  
+      setNotice("Contacto vinculado correctamente.");
+    } finally {
+      setSavingEvent(false);
+    }
+  }
+  
+  async function handleUpdateEventContact(contactId, notes) {
+    setSavingEvent(true);
+  
+    try {
+      await updateEventContact(contactId, notes);
+  
+      const refreshed = await loadEvents();
+  
+      if (!refreshed) {
+        throw new Error(
+          "Las notas se guardaron, pero no se pudo actualizar el listado."
+        );
+      }
+  
+      setNotice("Notas del contacto actualizadas.");
+    } finally {
+      setSavingEvent(false);
+    }
+  }
+  
+  async function handleRemoveEventContact(contactId) {
+    setSavingEvent(true);
+  
+    try {
+      await deleteEventContact(contactId);
+  
+      const refreshed = await loadEvents();
+  
+      if (!refreshed) {
+        throw new Error(
+          "El contacto se quitó, pero no se pudo actualizar el listado."
+        );
+      }
+  
+      setNotice("Contacto quitado del evento.");
+    } finally {
+      setSavingEvent(false);
+    }
+  }
+
   const filteredPatientPeople = patientPeople.filter((person) =>
     `${person.firstName} ${person.lastName ?? ""} ${person.phone ?? ""} ${person.email ?? ""}`
       .toLowerCase()
@@ -686,11 +869,16 @@ function AuthenticatedApp({ user, onSignOut }) {
           patients={patients}
           appointments={appointments}
           sessions={sessions}
-          events={events}
-          eventContacts={eventContacts}
+          events={eventRecords}
+          eventContacts={eventContactRecords}
+          eventsLoading={eventsLoading}
+          eventsError={eventsError}
+          onRetryEvents={loadEvents}
           onNavigate={navigate}
           onAddPatient={openPatientForm}
-          onAddEvent={addDemoEvent}
+          onCreateEvent={handleCreateEvent}
+          savingEvent={savingEvent}
+          onOpenNewEvent={openNewEventForm}
         />
       ),
 
@@ -765,10 +953,21 @@ function AuthenticatedApp({ user, onSignOut }) {
 
       Events: (
         <Events
-          events={events}
-          eventContacts={eventContacts}
-          people={people}
-          onAddEvent={addDemoEvent}
+          key={eventCreateRequest}
+          events={eventRecords}
+          eventContacts={eventContactRecords}
+          people={patientPeople}
+          loading={eventsLoading}
+          loadError={eventsError}
+          onRetry={loadEvents}
+          onCreateEvent={handleCreateEvent}
+          onUpdateEvent={handleUpdateEvent}
+          onChangeEventStatus={handleChangeEventStatus}
+          onCreateEventContact={handleCreateEventContact}
+          onUpdateEventContact={handleUpdateEventContact}
+          onRemoveEventContact={handleRemoveEventContact}
+          saving={savingEvent}
+          createFormRequest={eventCreateRequest}
         />
       ),
 
