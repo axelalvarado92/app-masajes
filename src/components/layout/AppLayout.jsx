@@ -11,7 +11,6 @@ function AppLayout({
   mobileMenuOpen,
   onCloseMobileMenu,
   onOpenMobileMenu,
-  onNotification,
   notice,
   onDismissNotice,
   userEmail,
@@ -42,7 +41,6 @@ function AppLayout({
           onSearchChange={onSearchChange}
           onClearSearch={onClearSearch}
           onOpenMobileMenu={onOpenMobileMenu}
-          onNotification={onNotification}
         />
 
         <div className="page-content">

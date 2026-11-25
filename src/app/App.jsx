@@ -1009,9 +1009,6 @@ function AuthenticatedApp({ user, onSignOut }) {
       mobileMenuOpen={mobileMenuOpen}
       onCloseMobileMenu={() => setMobileMenuOpen(false)}
       onOpenMobileMenu={() => setMobileMenuOpen(true)}
-      onNotification={() =>
-        setNotice("No hay notificaciones nuevas en esta demo.")
-      }
       notice={notice}
       onDismissNotice={() => setNotice("")}
       userEmail={user.email}
