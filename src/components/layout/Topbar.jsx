@@ -1,5 +1,4 @@
 import {
-  Activity,
   ChevronRight,
   Menu,
   Search,
@@ -12,7 +11,6 @@ function Topbar({
   onSearchChange,
   onClearSearch,
   onOpenMobileMenu,
-  onNotification,
 }) {
   return (
     <header className="topbar">
@@ -51,17 +49,6 @@ function Topbar({
             </button>
           )}
         </label>
-
-        <button
-          className="notification-button"
-          onClick={onNotification}
-          aria-label="Notificaciones"
-        >
-          <Activity size={19} />
-          <span />
-        </button>
-
-        <div className="avatar avatar-owner top-avatar">SB</div>
       </div>
     </header>
   );
