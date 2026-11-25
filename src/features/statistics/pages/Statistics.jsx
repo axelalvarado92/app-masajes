@@ -6,6 +6,7 @@ import {
   Sparkles,
   UsersRound,
 } from "lucide-react";
+
 import PageHeading from "../../../components/ui/PageHeading.jsx";
 import MetricCard from "../../../components/ui/MetricCard.jsx";
 import EmptyState from "../../../components/ui/EmptyState.jsx";
@@ -37,17 +38,48 @@ function formatDate(date) {
   });
 }
 
+function LoadingFeedback({ text }) {
+  return <div className="patient-feedback">{text}</div>;
+}
+
+function ErrorFeedback({ message, onRetry }) {
+  return (
+    <div className="patient-feedback patient-load-error">
+      <p>{message}</p>
+      <button
+        type="button"
+        className="secondary-button"
+        onClick={onRetry}
+      >
+        Reintentar
+      </button>
+    </div>
+  );
+}
+
 export default function Statistics({
-  people,
   patients,
   appointments,
   sessions,
   events,
   eventContacts,
+  patientsLoading,
+  patientsError,
+  onRetryPatients,
+  appointmentsLoading,
+  appointmentsError,
+  sessionsLoading,
+  sessionsError,
+  onRetrySessions,
+  eventsLoading,
+  eventsError,
+  onRetryEvents,
 }) {
   const today = getArgentinaDate(new Date());
 
-  const activePatients = patients.filter((patient) => patient.isActive);
+  const activePatients = patients.filter(
+    (patient) => patient.isActive
+  );
 
   const upcomingAppointments = appointments.filter(
     (appointment) =>
@@ -91,7 +123,13 @@ export default function Statistics({
     }))
     .sort((a, b) => b.contactCount - a.contactCount);
 
-  const peopleCount = people.length;
+  const frequencyLoading = patientsLoading || sessionsLoading;
+  const frequencyError = patientsError || sessionsError;
+
+  const frequencyRetry = () => {
+    if (patientsError) onRetryPatients();
+    if (sessionsError) onRetrySessions();
+  };
 
   return (
     <>
@@ -105,29 +143,37 @@ export default function Statistics({
         <MetricCard
           icon={UsersRound}
           label="Pacientes activos"
-          value={activePatients.length}
+          value={patientsLoading || patientsError ? "—" : activePatients.length}
           detail="Fichas activas"
         />
 
         <MetricCard
           icon={Activity}
           label="Sesiones realizadas"
-          value={sessions.length}
+          value={sessionsLoading || sessionsError ? "—" : sessions.length}
           detail="Atenciones registradas"
         />
 
         <MetricCard
           icon={CalendarDays}
           label="Próximos turnos"
-          value={upcomingAppointments.length}
+          value={
+            appointmentsLoading || appointmentsError
+              ? "—"
+              : upcomingAppointments.length
+          }
           detail="Turnos confirmados"
         />
 
         <MetricCard
           icon={Heart}
           label="Contactos de eventos"
-          value={eventContacts.length}
-          detail="Personas registradas"
+          value={
+            eventsLoading || eventsError
+              ? "—"
+              : eventContacts.length
+          }
+          detail="Contactos registrados"
           tone="pink"
         />
       </div>
@@ -141,29 +187,38 @@ export default function Statistics({
             </div>
           </div>
 
-          <div className="frequency-list">
-            {frequencyGroups.map((item) => (
-              <div className="frequency-row" key={item.label}>
-                <div>
-                  <span>{item.label}</span>
-                  <strong>{item.count}</strong>
-                </div>
+          {frequencyLoading ? (
+            <LoadingFeedback text="Cargando estadísticas de pacientes..." />
+          ) : frequencyError ? (
+            <ErrorFeedback
+              message="No se pudieron cargar los datos de pacientes o sesiones."
+              onRetry={frequencyRetry}
+            />
+          ) : (
+            <div className="frequency-list">
+              {frequencyGroups.map((item) => (
+                <div className="frequency-row" key={item.label}>
+                  <div>
+                    <span>{item.label}</span>
+                    <strong>{item.count}</strong>
+                  </div>
 
-                <div className="frequency-track">
-                  <span
-                    className={item.color}
-                    style={{
-                      width: `${
-                        patients.length
-                          ? (item.count / patients.length) * 100
-                          : 0
-                      }%`,
-                    }}
-                  />
+                  <div className="frequency-track">
+                    <span
+                      className={item.color}
+                      style={{
+                        width: `${
+                          patients.length
+                            ? (item.count / patients.length) * 100
+                            : 0
+                        }%`,
+                      }}
+                    />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="panel">
@@ -174,42 +229,47 @@ export default function Statistics({
             </div>
           </div>
 
-          <div className="event-stat-list">
-            {eventsWithContacts.map((event) => (
-              <div className="event-stat-row" key={event.id}>
-                <div>
-                  <strong>{event.name}</strong>
-                  <span>{formatDate(event.eventDate)}</span>
+          {eventsLoading ? (
+            <LoadingFeedback text="Cargando eventos..." />
+          ) : eventsError ? (
+            <ErrorFeedback
+              message={eventsError}
+              onRetry={onRetryEvents}
+            />
+          ) : (
+            <div className="event-stat-list">
+              {eventsWithContacts.map((event) => (
+                <div className="event-stat-row" key={event.id}>
+                  <div>
+                    <strong>{event.name}</strong>
+                    <span>{formatDate(event.eventDate)}</span>
+                  </div>
+
+                  <strong>
+                    {event.contactCount} <small>contactos</small>
+                  </strong>
                 </div>
+              ))}
 
-                <strong>
-                  {event.contactCount} <small>contactos</small>
-                </strong>
-              </div>
-            ))}
-
-            {events.length === 0 && (
-              <EmptyState text="Sin datos de eventos." />
-            )}
-          </div>
+              {events.length === 0 && (
+                <EmptyState text="Sin datos de eventos." />
+              )}
+            </div>
+          )}
         </div>
       </div>
 
       <div className="insight-banner">
         <Sparkles size={22} />
         <div>
-          <strong>Indicadores en evolución</strong>
+          <strong>Indicadores de actividad</strong>
           <p>
-            Estos indicadores utilizan los datos registrados en la aplicación.
-            A medida que incorpores sesiones, pacientes y eventos, podremos
-            construir análisis de actividad y frecuencia más completos.
+            Estos indicadores reflejan los pacientes, sesiones, turnos y
+            contactos registrados en la aplicación. Se actualizan cuando
+            se incorporan o modifican registros.
           </p>
         </div>
       </div>
-
-      <p className="demo-caption statistics-caption">
-        Datos de demostración. {peopleCount} personas registradas actualmente.
-      </p>
     </>
   );
 }

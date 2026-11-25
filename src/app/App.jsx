@@ -142,12 +142,7 @@ function AuthenticatedApp({ user, onSignOut }) {
   const [savingEvent, setSavingEvent] = useState(false);
 
   const {
-    people,
-    patients,
-    appointments,
     sessions,
-    events,
-    eventContacts,
   } = useDemoData(setNotice);
 
   const loadPatients = useCallback(async () => {
@@ -865,10 +860,19 @@ function AuthenticatedApp({ user, onSignOut }) {
     createAppRoutes({
       Dashboard: (
         <Dashboard
-          people={people}
-          patients={patients}
-          appointments={appointments}
-          sessions={sessions}
+          people={patientPeople}
+          patients={patientRecords}
+          patientsLoading={patientsLoading}
+          patientsError={patientsError}
+          onRetryPatients={loadPatients}
+          appointments={appointmentRecords}
+          appointmentsLoading={appointmentsLoading}
+          appointmentsError={appointmentsError}
+          onRetryAppointments={loadAppointments}
+          sessions={sessionRecords}
+          sessionsLoading={sessionsLoading}
+          sessionsError={sessionsError}
+          onRetrySessions={loadSessionData}
           events={eventRecords}
           eventContacts={eventContactRecords}
           eventsLoading={eventsLoading}
@@ -876,8 +880,6 @@ function AuthenticatedApp({ user, onSignOut }) {
           onRetryEvents={loadEvents}
           onNavigate={navigate}
           onAddPatient={openPatientForm}
-          onCreateEvent={handleCreateEvent}
-          savingEvent={savingEvent}
           onOpenNewEvent={openNewEventForm}
         />
       ),
@@ -973,12 +975,22 @@ function AuthenticatedApp({ user, onSignOut }) {
 
       Statistics: (
         <Statistics
-          people={people}
-          patients={patients}
-          appointments={appointments}
-          sessions={sessions}
-          events={events}
-          eventContacts={eventContacts}
+          patients={patientRecords}
+          appointments={appointmentRecords}
+          sessions={sessionRecords}
+          events={eventRecords}
+          eventContacts={eventContactRecords}
+          patientsLoading={patientsLoading}
+          patientsError={patientsError}
+          onRetryPatients={loadPatients}
+          appointmentsLoading={appointmentsLoading}
+          appointmentsError={appointmentsError}
+          sessionsLoading={sessionsLoading}
+          sessionsError={sessionsError}
+          onRetrySessions={loadSessionData}
+          eventsLoading={eventsLoading}
+          eventsError={eventsError}
+          onRetryEvents={loadEvents}
         />
       ),
 

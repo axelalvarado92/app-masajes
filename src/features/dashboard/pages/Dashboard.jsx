@@ -24,6 +24,55 @@ function getArgentinaDate(timestamp) {
   }).format(new Date(timestamp));
 }
 
+function getLastSevenDays() {
+  const today = new Date();
+  const days = [];
+
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - offset);
+
+    const dateKey = getArgentinaDate(date);
+
+    days.push({
+      date: dateKey,
+      label: date.toLocaleDateString("es-AR", {
+        timeZone: TIME_ZONE,
+        weekday: "short",
+      }).replace(".", ""),
+      count: 0,
+    });
+  }
+
+  return days;
+}
+
+function buildChartPath(values, maxValue) {
+  const width = 600;
+  const height = 180;
+  const horizontalStep = width / Math.max(values.length - 1, 1);
+
+  const points = values.map((value, index) => ({
+    x: index * horizontalStep,
+    y: height - (value / maxValue) * height,
+  }));
+
+  if (points.length === 1) {
+    return `M ${points[0].x} ${points[0].y}`;
+  }
+
+  return points.reduce((path, point, index) => {
+    if (index === 0) {
+      return `M ${point.x} ${point.y}`;
+    }
+
+    const previous = points[index - 1];
+    const controlX = (previous.x + point.x) / 2;
+
+    return `${path} C ${controlX} ${previous.y}, ${controlX} ${point.y}, ${point.x} ${point.y}`;
+  }, "");
+}
+
 function formatDate(date) {
   if (!date) return "Fecha pendiente";
 
@@ -70,7 +119,13 @@ function getPersonName(person) {
 export default function Dashboard({
   people,
   patients,
+  patientsLoading,
+  patientsError,
+  onRetryPatients,
   appointments,
+  appointmentsLoading,
+  appointmentsError,
+  onRetryAppointments,
   sessions,
   events,
   eventContacts,
@@ -80,9 +135,49 @@ export default function Dashboard({
   onNavigate,
   onAddPatient,
   onOpenNewEvent,
+  sessionsLoading,
+  sessionsError,
+  onRetrySessions,
 }) {
 
   const today = getArgentinaDate(new Date());
+  const weeklyActivity = getLastSevenDays();
+
+  sessions.forEach((session) => {
+    const sessionDate = getArgentinaDate(session.sessionDate);
+    const day = weeklyActivity.find((item) => item.date === sessionDate);
+  
+    if (day) {
+      day.count += 1;
+    }
+  });
+  
+  const weeklyTotal = weeklyActivity.reduce(
+    (total, day) => total + day.count,
+    0
+  );
+  
+  const dailyMaximum = Math.max(
+    ...weeklyActivity.map((day) => day.count),
+    0
+  );
+  
+  const chartScale = Math.max(5, Math.ceil(dailyMaximum / 5) * 5);
+  
+  const chartPath = buildChartPath(
+    weeklyActivity.map((day) => day.count),
+    chartScale
+  );
+  
+  const chartAreaPath = `${chartPath} L 600 180 L 0 180 Z`;
+  
+  const chartLabels = [
+    chartScale,
+    chartScale * 0.75,
+    chartScale * 0.5,
+    chartScale * 0.25,
+    0,
+  ].map((value) => Math.round(value));
 
   const peopleById = new Map(people.map((person) => [person.id, person]));
 
@@ -133,13 +228,18 @@ export default function Dashboard({
         <MetricCard
           icon={UsersRound}
           label="Pacientes activos"
-          value={activePatients.length}
+          value={patientsLoading || patientsError ? "—" : activePatients.length}
           detail="Fichas activas"
         />
+        
         <MetricCard
           icon={CalendarDays}
           label="Turnos próximos"
-          value={upcomingAppointments.length}
+          value={
+            appointmentsLoading || appointmentsError
+              ? "—"
+              : upcomingAppointments.length
+          }
           detail="Pendientes de atención"
         />
         <MetricCard
@@ -177,59 +277,103 @@ export default function Dashboard({
             <div>
               <span>Sesiones registradas</span>
               <strong>
-                {sessions.length} <small>sesiones</small>
+                {sessionsLoading || sessionsError ? "—" : weeklyTotal}
+                <small> sesiones</small>
               </strong>
             </div>
             <div className="chart-legend">
               <span /> Actividad semanal
             </div>
           </div>
-
-          <div className="chart">
-            <div className="chart-y-labels">
-              <span>20</span>
-              <span>15</span>
-              <span>10</span>
-              <span>5</span>
-              <span>0</span>
+          
+          {sessionsLoading ? (
+            <div className="patient-feedback">
+              Cargando actividad...
             </div>
-            <div className="chart-area">
-              {[0, 1, 2, 3, 4].map((line) => (
-                <div className="chart-gridline" key={line} />
-              ))}
-              <svg
-                viewBox="0 0 600 180"
-                preserveAspectRatio="none"
-                role="img"
-                aria-label="Gráfico ilustrativo de actividad semanal"
+          ) : sessionsError ? (
+            <div className="patient-feedback patient-load-error">
+              <p>No se pudo cargar la actividad semanal.</p>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={onRetrySessions}
               >
-                <defs>
-                  <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--color-primary)" stopOpacity=".28" />
-                    <stop offset="100%" stopColor="var(--color-primary)" stopOpacity=".015" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0 132 C30 120 38 150 70 115 S115 100 145 120 S190 140 220 95 S265 115 295 100 S340 70 365 93 S405 115 440 72 S490 110 520 65 S565 55 600 30 L600 180 L0 180 Z"
-                  fill="url(#chartFill)"
-                />
-                <path
-                  d="M0 132 C30 120 38 150 70 115 S115 100 145 120 S190 140 220 95 S265 115 295 100 S340 70 365 93 S405 115 440 72 S490 110 520 65 S565 55 600 30"
-                  fill="none"
-                  stroke="var(--color-primary)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-              </svg>
+                Reintentar
+              </button>
             </div>
-          </div>
-          <div className="chart-x-labels">
-            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span>
-            <span>Vie</span><span>Sáb</span><span>Dom</span>
-          </div>
-          <p className="demo-caption">
-            Gráfico ilustrativo · La serie todavía no está conectada a datos diarios
-          </p>
+          ) : (
+            <>
+              <div className="chart">
+                <div className="chart-y-labels">
+                  {chartLabels.map((label, index) => (
+                    <span key={index}>{label}</span>
+                  ))}
+                </div>
+          
+                <div className="chart-area">
+                  {[0, 1, 2, 3, 4].map((line) => (
+                    <div className="chart-gridline" key={line} />
+                  ))}
+          
+                  <svg
+                    viewBox="0 0 600 180"
+                    preserveAspectRatio="none"
+                    role="img"
+                    aria-label="Cantidad de sesiones realizadas durante los últimos siete días"
+                  >
+                    <defs>
+                      <linearGradient
+                        id="chartFill"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="0%"
+                          stopColor="var(--color-primary)"
+                          stopOpacity=".28"
+                        />
+                        <stop
+                          offset="100%"
+                          stopColor="var(--color-primary)"
+                          stopOpacity=".015"
+                        />
+                      </linearGradient>
+                    </defs>
+          
+                    {weeklyTotal > 0 && (
+                      <>
+                        <path
+                          d={chartAreaPath}
+                          fill="url(#chartFill)"
+                        />
+                        <path
+                          d={chartPath}
+                          fill="none"
+                          stroke="var(--color-primary)"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                        />
+                      </>
+                    )}
+                  </svg>
+                </div>
+              </div>
+          
+              <div className="chart-x-labels">
+                {weeklyActivity.map((day) => (
+                  <span key={day.date}>{day.label}</span>
+                ))}
+              </div>
+          
+              {weeklyTotal === 0 && (
+                <p className="demo-caption">
+                  No hay sesiones registradas en los últimos siete días.
+                </p>
+              )}
+            </>
+          )}
         </div>
 
         <div className="panel appointments-panel">
@@ -243,27 +387,50 @@ export default function Dashboard({
             </button>
           </div>
           <div className="appointment-list">
-            {upcomingAppointments.slice(0, 4).map((appointment, index) => {
-              const person = peopleById.get(appointment.personId);
-
-              return (
-                <div className="appointment-item" key={appointment.id}>
-                  <div className={`appointment-avatar avatar-tone-${index % 4}`}>
-                    <UserRound size={19} />
-                  </div>
-                  <div className="appointment-info">
-                    <strong>{getPersonName(person)}</strong>
-                    <span>{formatAppointmentDate(appointment.appointmentDate)}</span>
-                    <small>
-                      <Clock3 size={13} /> {formatAppointmentTime(appointment.appointmentDate)}
-                    </small>
-                  </div>
-                  <ChevronRight className="list-chevron" size={17} />
-                </div>
-              );
-            })}
-            {upcomingAppointments.length === 0 && (
-              <EmptyState text="No hay turnos próximos confirmados." />
+            {appointmentsLoading ? (
+              <p className="patient-feedback">Cargando turnos...</p>
+            ) : appointmentsError ? (
+              <div className="patient-feedback patient-load-error">
+                <p>No se pudieron cargar los próximos turnos.</p>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={onRetryAppointments}
+                >
+                  Reintentar
+                </button>
+              </div>
+            ) : (
+              <>
+                {upcomingAppointments.slice(0, 4).map((appointment, index) => {
+                  const person = peopleById.get(appointment.personId);
+            
+                  return (
+                    <div className="appointment-item" key={appointment.id}>
+                      <div className={`appointment-avatar avatar-tone-${index % 4}`}>
+                        <UserRound size={19} />
+                      </div>
+            
+                      <div className="appointment-info">
+                        <strong>{getPersonName(person)}</strong>
+                        <span>
+                          {formatAppointmentDate(appointment.appointmentDate)}
+                        </span>
+                        <small>
+                          <Clock3 size={13} />{" "}
+                          {formatAppointmentTime(appointment.appointmentDate)}
+                        </small>
+                      </div>
+            
+                      <ChevronRight className="list-chevron" size={17} />
+                    </div>
+                  );
+                })}
+            
+                {upcomingAppointments.length === 0 && (
+                  <EmptyState text="No hay turnos próximos confirmados." />
+                )}
+              </>
             )}
           </div>
         </div>
@@ -311,20 +478,42 @@ export default function Dashboard({
             </button>
           </div>
           <div className="compact-list">
-            {recentPatients.slice(0, 4).map((patient, index) => (
-              <div className="compact-item" key={patient.id}>
-                <div className={`appointment-avatar avatar-tone-${index % 4}`}>
-                  <UserRound size={17} />
-                </div>
-                <div>
-                  <strong>{getPersonName(patient.person)}</strong>
-                  <span>{patient.isActive ? "Paciente activo" : "Paciente inactivo"}</span>
-                </div>
-                <small>{patient.sessionCount} sesiones</small>
+            {patientsLoading ? (
+              <p className="patient-feedback">Cargando pacientes...</p>
+            ) : patientsError ? (
+              <div className="patient-feedback patient-load-error">
+                <p>No se pudieron cargar los pacientes.</p>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={onRetryPatients}
+                >
+                  Reintentar
+                </button>
               </div>
-            ))}
-            {recentPatients.length === 0 && (
-              <EmptyState text="Todavía no hay pacientes registrados." />
+            ) : (
+              <>
+                {recentPatients.slice(0, 4).map((patient, index) => (
+                  <div className="compact-item" key={patient.id}>
+                    <div className={`appointment-avatar avatar-tone-${index % 4}`}>
+                      <UserRound size={17} />
+                    </div>
+            
+                    <div>
+                      <strong>{getPersonName(patient.person)}</strong>
+                      <span>
+                        {patient.isActive ? "Paciente activo" : "Paciente inactivo"}
+                      </span>
+                    </div>
+            
+                    <small>{patient.sessionCount} sesiones</small>
+                  </div>
+                ))}
+            
+                {recentPatients.length === 0 && (
+                  <EmptyState text="Todavía no hay pacientes registrados." />
+                )}
+              </>
             )}
           </div>
         </div>
