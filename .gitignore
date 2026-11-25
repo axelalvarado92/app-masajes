@@ -60,3 +60,5 @@ Thumbs.db
 
 # Supabase: archivos temporales locales
 supabase/.temp/
+# Consultas SQL administrativas y temporales
+supabase/snippets/

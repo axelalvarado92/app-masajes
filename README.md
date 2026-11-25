@@ -1,16 +1,96 @@
-# React + Vite
+# FN Masajes — Aplicación administrativa
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web progresiva (PWA) para la gestión administrativa de FN Masajes.
 
-Currently, two official plugins are available:
+## Tecnologías
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React
+- Vite
+- Supabase (PostgreSQL y autenticación)
+- React Router
+- vite-plugin-pwa
 
-## React Compiler
+## Requisitos
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js
+- npm
 
-## Expanding the ESLint configuration
+## Desarrollo local
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Instalar dependencias:
+
+   ```bash
+   npm install
+   ```
+
+2. Crear el archivo de variables de entorno:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+3. Completar `.env.local` con las credenciales del proyecto Supabase de desarrollo:
+
+   ```env
+   VITE_SUPABASE_URL=
+   VITE_SUPABASE_ANON_KEY=
+   ```
+
+4. Iniciar Vite:
+
+   ```bash
+   npm run dev
+   ```
+
+## Validaciones
+
+Ejecutar ESLint:
+
+```bash
+npm run lint
+```
+
+Generar la compilación de producción:
+
+```bash
+npm run build
+```
+
+Probar la compilación localmente:
+
+```bash
+npm run preview
+```
+
+## Despliegue
+
+El frontend se publica en Netlify.
+
+La configuración de `netlify.toml` establece:
+
+- Comando de compilación: `npm run build`
+- Directorio publicado: `dist`
+- Redirección de rutas internas hacia `index.html`
+
+En Netlify deben configurarse estas variables de entorno:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+Los valores de producción deben corresponder al proyecto Supabase del profesional.
+
+## Seguridad
+
+- No subir `.env.local` ni otros archivos con credenciales.
+- No utilizar la clave `service_role` en el frontend.
+- El acceso administrativo se valida mediante `app_metadata.role = admin`.
+- Las operaciones sobre la base de datos están protegidas mediante políticas RLS.
+- No existe registro público de usuarios desde la aplicación.
+
+## Base de datos
+
+Las migraciones SQL se encuentran en `supabase/migrations/`.
+
+El proyecto de desarrollo y el de producción deben mantenerse separados.
+
+Antes de aplicar migraciones en producción, revisar el estado y el contenido de cada migración. No ejecutar reinicios destructivos sobre la base de datos de producción.

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { LockKeyhole, LogOut } from "lucide-react";
 import { useAuth } from "../../../app/providers/AuthContext.js";
@@ -17,16 +16,24 @@ export function LoginScreen() {
     setError("");
     setSubmitting(true);
 
-    const { error: authError } = await signIn(
-      email.trim(),
-      password
-    );
+    try {
+      const { error: authError } = await signIn(
+        email.trim(),
+        password
+      );
 
-    if (authError) {
-      setError("No se pudo iniciar sesión. Revisá el correo y la contraseña.");
+      if (authError) {
+        setError(
+          "No se pudo iniciar sesión. Revisá el correo y la contraseña."
+        );
+      }
+    } catch {
+      setError(
+        "Ocurrió un error al intentar iniciar sesión. Intentá nuevamente."
+      );
+    } finally {
+      setSubmitting(false);
     }
-
-    setSubmitting(false);
   }
 
   return (
@@ -102,6 +109,26 @@ export function AuthLoading() {
 export function AccessDenied() {
   const { signOut } = useAuth();
 
+  const [signingOut, setSigningOut] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSignOut() {
+    setError("");
+    setSigningOut(true);
+
+    try {
+      const { error: signOutError } = await signOut();
+
+      if (signOutError) {
+        setError("No se pudo cerrar la sesión. Intentá nuevamente.");
+      }
+    } catch {
+      setError("Ocurrió un error al cerrar la sesión.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
   return (
     <main className="auth-screen">
       <section className="auth-card auth-denied">
@@ -114,12 +141,19 @@ export function AccessDenied() {
           Tu cuenta no tiene permisos para acceder al panel administrativo.
         </p>
 
+        {error && (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
+
         <button
           className="secondary-button"
-          onClick={() => signOut()}
+          onClick={handleSignOut}
+          disabled={signingOut}
         >
           <LogOut size={16} />
-          Cerrar sesión
+          {signingOut ? "Cerrando sesión..." : "Cerrar sesión"}
         </button>
       </section>
     </main>
