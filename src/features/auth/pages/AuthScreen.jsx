@@ -23,9 +23,8 @@ export function LoginScreen() {
       );
 
       if (authError) {
-        setError(
-          "No se pudo iniciar sesión. Revisá el correo y la contraseña."
-        );
+        console.error("Error de autenticación:", authError);
+        setError(authError.message);
       }
     } catch {
       setError(
